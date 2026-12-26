@@ -21,3 +21,7 @@ Preview over HTTP. Check Dashboard and Explore, select points with the keyboard,
 ## Dashboard rendering
 
 The published HTML contains the rendered dashboard and Explore views, including chart templates for each benchmark. Refresh these views and projects.json together from the same approved snapshot. The page uses no live workspace credentials. Open a chart via #chart/epichord-resample, then try #explore and select another project. Check the pinned source, status, evidence and feedback links before publishing.
+
+## Topics
+
+Tag each challenge by its domain, technique and resource constraint. Reuse an existing topic before adding one. Keep project names separate. The project topic list is the union of its challenge topics. Proposals without a benchmark are listed separately. Use links like [memory efficiency](https://aptllm.com/#explore/memory-efficiency) to share a cross-project view.

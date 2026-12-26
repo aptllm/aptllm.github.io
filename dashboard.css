@@ -794,3 +794,37 @@ footer {
     overflow-wrap: anywhere;
   }
 }
+.scorePanel p,
+.scorePanel .empty {
+  color: #d6e4fa;
+}
+.tags,
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags a,
+.metadata a {
+  font-size: 12px;
+  line-height: 1.4;
+  background: #e3f3ee;
+  color: #075c49;
+  border-radius: 12px;
+  padding: 3px 9px;
+  text-decoration: none;
+}
+.tags a:hover,
+.metadata a:hover {
+  background: #c6eade;
+  text-decoration: underline;
+}
+@media (max-width: 900px) {
+  .directory aside nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-height: 145px;
+    overflow: auto;
+  }
+}

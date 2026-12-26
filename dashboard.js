@@ -3,7 +3,7 @@ const all = (s) => Array.from(document.querySelectorAll(s));
 const cards = all(".challenge"),
   entries = all(".catalog article");
 const text = (s) => s.textContent.trim();
-const topic = (card) => text(card.querySelector("small")).split(" · ").at(-1);
+const project = (card) => text(card.querySelector("small")).split(" · ").at(-1);
 const target = (hash) =>
   hash === "#epichord-resample"
     ? "epichord-resample"
@@ -31,15 +31,30 @@ function update() {
   const group = browse
     ? hash.split("?")[0].split("/")[1]?.replaceAll("%20", " ") || ""
     : one(".filters select").value;
+  const title = Array.from(one(".filters select").options).find(
+    (o) => o.value === group,
+  )?.textContent;
   const visible = cards.filter((c, i) => {
     const ok =
-      (!group || topic(c) === group) &&
-      (entries[i].textContent + " " + c.dataset.id).toLowerCase().includes(q);
+      (!group ||
+        project(c) === group ||
+        c.dataset.topics.split(" ").includes(group)) &&
+      (
+        entries[i].textContent +
+        " " +
+        c.dataset.id +
+        " " +
+        c.dataset.topics.replaceAll("-", " ")
+      )
+        .toLowerCase()
+        .includes(q);
     c.hidden = entries[i].hidden = !ok;
     return ok;
   });
   for (const event of all("#activity .event")) {
-    event.hidden = !visible.some(c => event.hash === "#chart/" + c.dataset.id);
+    event.hidden = !visible.some(
+      (c) => event.hash === "#chart/" + c.dataset.id,
+    );
   }
   const activity = one("#activity");
   activity.hidden = !one("#activity .event:not([hidden])");
@@ -51,7 +66,10 @@ function update() {
   const sorted = entries.slice();
   const byAttempts = hash.endsWith("?attempts");
   all(".directoryTitle a").forEach((a) => {
-    a.hash = "#explore/" + encodeURIComponent(group) + (a.hash.endsWith("?attempts") ? "?attempts" : "");
+    a.hash =
+      "#explore/" +
+      encodeURIComponent(group) +
+      (a.hash.endsWith("?attempts") ? "?attempts" : "");
   });
   if (byAttempts)
     sorted.sort(
@@ -61,7 +79,12 @@ function update() {
     );
   one(".catalog").append(...sorted);
   one(".directoryTitle h2").textContent =
-    (group || "Challenges") + " · " + visible.length;
+    ((group && title) || "Challenges") +
+    " · " +
+    visible.length +
+    " · " +
+    new Set(visible.map(project)).size +
+    (new Set(visible.map(project)).size === 1 ? " project" : " projects");
   one(".discover .hint").textContent = visible.length
     ? "Select a challenge for scores and contribution instructions."
     : "No matches. Try another topic or search term.";
@@ -81,7 +104,7 @@ function update() {
   message.hidden = !!visible.length;
   one(".panels").hidden = !visible.length;
   one("#challenges h2").textContent = "Challenges · " + visible.length;
-  counts[0].textContent = new Set(visible.map(topic)).size;
+  counts[0].textContent = new Set(visible.map(project)).size;
   counts[1].textContent = visible.length;
   counts[2].textContent = visible.reduce(
     (sum, c) => sum + c.querySelectorAll(".spark circle").length,
@@ -93,7 +116,10 @@ function update() {
   if (!active || browse) return;
   for (const c of cards) {
     c.classList.toggle("selected", c === active);
-    c.querySelector(".chartLink").setAttribute("aria-label", "Show chart for " + text(c.querySelector(".projectName")));
+    c.querySelector(".chartLink").setAttribute(
+      "aria-label",
+      "Show chart for " + text(c.querySelector(".projectName")),
+    );
     c.querySelector(".chartLink").setAttribute(
       "aria-current",
       String(c === active),

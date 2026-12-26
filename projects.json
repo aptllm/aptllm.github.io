@@ -19,7 +19,12 @@
           1.1149832174297545,
           1.125
         ],
-        "outcome": "Regressed"
+        "outcome": "Regressed",
+        "topics": [
+          "Scheduling",
+          "Parallelism",
+          "Memory efficiency"
+        ]
       },
       {
         "id": "cache",
@@ -34,7 +39,12 @@
           52931.8828125,
           52927.87500000001
         ],
-        "outcome": "Inconclusive"
+        "outcome": "Inconclusive",
+        "topics": [
+          "Caching",
+          "Memory efficiency",
+          "Optimization"
+        ]
       },
       {
         "id": "rust-adaptive",
@@ -59,7 +69,12 @@
           173.3828125,
           143.80078125
         ],
-        "outcome": "Guard failed"
+        "outcome": "Guard failed",
+        "topics": [
+          "Optimization",
+          "Search",
+          "Rust"
+        ]
       },
       {
         "id": "rust-coverage",
@@ -84,7 +99,12 @@
           3041.3089599609375,
           2542.7491455078125
         ],
-        "outcome": "Improved"
+        "outcome": "Improved",
+        "topics": [
+          "Optimization",
+          "Search",
+          "Rust"
+        ]
       },
       {
         "id": "rust-refinement",
@@ -109,7 +129,12 @@
           277.234375,
           203.203125
         ],
-        "outcome": "Improved"
+        "outcome": "Improved",
+        "topics": [
+          "Optimization",
+          "Search",
+          "Rust"
+        ]
       },
       {
         "id": "search",
@@ -117,15 +142,30 @@
         "metric": "Mean compressed bytes",
         "direction": "min",
         "scores": [
-          2439.0,
+          2439,
           2372.125
         ],
         "confirmation": [
-          2494.0,
+          2494,
           2506.6875
         ],
-        "outcome": "Regressed"
+        "outcome": "Regressed",
+        "topics": [
+          "Compression",
+          "Optimization",
+          "Search"
+        ]
       }
+    ],
+    "topics": [
+      "Caching",
+      "Compression",
+      "Memory efficiency",
+      "Optimization",
+      "Parallelism",
+      "Rust",
+      "Scheduling",
+      "Search"
     ]
   },
   {
@@ -144,7 +184,13 @@
           2049424,
           1238768
         ],
-        "outcome": "Improved"
+        "outcome": "Improved",
+        "topics": [
+          "Audio",
+          "Signal processing",
+          "Memory efficiency",
+          "Rust"
+        ]
       },
       {
         "id": "speech",
@@ -154,8 +200,21 @@
         "scores": [
           4919
         ],
-        "outcome": "Baseline"
+        "outcome": "Baseline",
+        "topics": [
+          "Audio",
+          "Speech detection",
+          "Signal processing",
+          "Rust"
+        ]
       }
+    ],
+    "topics": [
+      "Audio",
+      "Memory efficiency",
+      "Rust",
+      "Signal processing",
+      "Speech detection"
     ]
   },
   {
@@ -173,8 +232,18 @@
         "scores": [
           1190049
         ],
-        "outcome": "Baseline"
+        "outcome": "Baseline",
+        "topics": [
+          "Compression",
+          "Memory efficiency",
+          "Rust"
+        ]
       }
+    ],
+    "topics": [
+      "Compression",
+      "Memory efficiency",
+      "Rust"
     ]
   },
   {
@@ -188,8 +257,20 @@
         "id": "tokenize",
         "title": "Tune CPU tokenization parallelism",
         "metric": "Median speedup",
-        "direction": "max"
+        "direction": "max",
+        "topics": [
+          "Tokenization",
+          "Parallelism",
+          "Machine learning",
+          "Rust"
+        ]
       }
+    ],
+    "topics": [
+      "Machine learning",
+      "Parallelism",
+      "Rust",
+      "Tokenization"
     ]
   },
   {
@@ -198,6 +279,11 @@
     "description": "Dispatch and codec instruction counts",
     "revision": "37bf01837ddfe89a0c6cd6b9a1bd90c1ab3e7740",
     "draft": 156,
-    "challenges": []
+    "challenges": [],
+    "topics": [
+      "Developer tools",
+      "Rust",
+      "Benchmarking"
+    ]
   }
 ]
