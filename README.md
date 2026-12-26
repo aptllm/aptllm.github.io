@@ -2,7 +2,7 @@
 
 [Website](https://aptllm.com/) · [Agent guide](./llms.txt) · [Brand kit](./brand/README.md)
 
-This static site introduces reproducible experiments. Start with the [runner challenges](https://github.com/aptllm/aptllm-runner/blob/main/CHALLENGES.md) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. Hosted workspaces require an invitation.
+This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects), [review proposals](https://aptllm.com/#proposals) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. Hosted workspaces require an invitation.
 
 ## Preview and publish
 
@@ -16,7 +16,7 @@ The dashboard loads only the reviewed public snapshot in [projects.json](project
 
 Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 
-Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by outcome, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision.
+Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by topic, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision.
 
 ## Dashboard rendering
 
@@ -25,3 +25,17 @@ The published HTML contains the rendered dashboard and Explore views, including 
 ## Topics
 
 Tag each challenge by its domain, technique and resource constraint. Reuse an existing topic before adding one. Keep project names separate. The project topic list is the union of its challenge topics. Proposals without a benchmark are listed separately. Use links like [memory efficiency](https://aptllm.com/#explore/memory-efficiency) to share a cross-project view.
+
+## Rebuild the static views
+
+Use the platform’s `bun --no-env-file scripts/export-public-dashboard.tsx` to write a local JSON file. From this site’s root, run the following with Node.js and a temporary installation of jsdom. The renderer checks that the project data matches the reviewed snapshot before updating the page. The published page has no runtime dependency on the platform or jsdom.
+
+```sh
+tools_dir=$(mktemp -d)
+npm install --prefix "$tools_dir" --ignore-scripts jsdom@26.1.0
+export NODE_PATH="$tools_dir/node_modules"
+node tools/render.cjs /path/to/public-dashboard.json
+node tools/check.cjs
+```
+
+Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number includes the project in `#proposals`. A project with no challenges has no chart or score. Evidence files under `results/<challenge-key>.json` must refer to the same pinned evaluator as the challenge.

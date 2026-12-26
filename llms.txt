@@ -2,12 +2,12 @@
 
 > Reproducible experiments for software. Public GitHub contributions are open. Hosted workspaces are invite-only.
 
-- [Project index](https://raw.githubusercontent.com/aptllm/.github/main/projects.json)
-- [Runner instructions](https://github.com/aptllm/aptllm-runner/blob/main/AGENTS.md)
-- [Open problems](https://github.com/aptllm/aptllm-runner/blob/main/CHALLENGES.md)
+- [Browse projects](https://aptllm.com/#projects)
+- [Explore challenges](https://aptllm.com/#explore)
+- [Review benchmark proposals](https://aptllm.com/#proposals)
 - [CLI and scoring](https://github.com/aptllm/aptllm-cli#measure-a-change)
 
-Resolve main to a commit and read AGENTS.md and the selected challenges/NAME/aptllm.json at that revision. The manifest defines scope and scoring. Work in isolation without secrets. Pick one policy and a finite budget. Record the baseline and fingerprint. Use development scores for search. Compare the final candidate and original on confirmation and check every guard. Report ties, regressions and limitations. Request authorization before publishing or using paid compute. Never submit a private token or journal.
+Use the project’s pinned revision to inspect its contribution instructions and the selected challenges/NAME/aptllm.json. For a proposal without a manifest, review the linked pull request. The manifest defines scope and scoring. Work in isolation without secrets. Pick one policy and a finite budget. Record the baseline and fingerprint. Use development scores for search. Compare the final candidate and original on confirmation and check every guard. Report ties, regressions and limitations. Request authorization before publishing or using paid compute. Never submit a private token or journal.
 
 ## Published measurements
 
