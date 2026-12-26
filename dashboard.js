@@ -31,6 +31,51 @@ const counts = all(".counts strong");
 function matches(el, q) {
   return el.textContent.toLowerCase().includes(q);
 }
+// Only query the reviewed repository attached to the selected public chart.
+// A merge provides activity, never a measurement.
+const activityCache = new Map();
+async function showActivity(panel) {
+  const repo = panel.dataset.repository;
+  const box = panel.querySelector(".repoActivity");
+  if (!box || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !window.fetch) return;
+  let entry = activityCache.get(repo);
+  if (!entry || entry.until <= Date.now()) {
+    const request = (path) => fetch("https://api.github.com/repos/" + repo + path, {
+      credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
+      signal: AbortSignal.timeout(6000),
+    }).then(response => {
+      if (!response.ok) throw Error("GitHub unavailable");
+      return response.json();
+    });
+    const data = request("/pulls?state=all&sort=updated&direction=desc&per_page=3")
+      .then(async pulls => {
+        if (!Array.isArray(pulls)) return [];
+        if (!pulls.length) {
+          const [commit] = await request("/commits?per_page=1");
+          if (!/^[a-f0-9]{40}$/.test(commit?.sha)) return [];
+          return [["commit/" + commit.sha, "Latest commit " + commit.sha.slice(0, 7)]];
+        }
+        return pulls.filter(pr => pr.base?.repo?.private === false &&
+          pr.base.repo.full_name.toLowerCase() === repo.toLowerCase() &&
+          Number.isSafeInteger(pr.number) && pr.number > 0 &&
+          ["open", "closed"].includes(pr.state)).map(pr => {
+            const status = pr.merged_at ? "merged" : pr.state === "open" && pr.draft ? "draft" : pr.state;
+            return ["pull/" + pr.number, "#" + pr.number + " " + status];
+          });
+      }).catch(() => []);
+    entry = { until: Date.now() + 300000, data };
+    activityCache.set(repo, entry);
+  }
+  const rows = await entry.data;
+  if (!rows.length || !panel.isConnected) return;
+  box.replaceChildren("Recent GitHub activity");
+  for (const [path, label] of rows) {
+    const link = document.createElement("a");
+    link.href = "https://github.com/" + repo + "/" + path;
+    link.textContent = label;
+    box.append(" · ", link);
+  }
+}
 function update() {
   const [path, query] = location.hash.slice(1).split("?");
   const [view, key] = path.split("/");
@@ -201,6 +246,7 @@ function update() {
   const template = document.getElementById("panel-" + active.dataset.id);
   const panel = template.content.firstElementChild.cloneNode(true);
   one("#progress").replaceWith(panel);
+  showActivity(panel);
   const points = all("#progress [data-label]");
   const readout = one("#progress [data-readout]");
   points.forEach((node, i) => {

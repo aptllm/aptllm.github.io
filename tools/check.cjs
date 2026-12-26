@@ -84,3 +84,27 @@ for (const tag of all('nav[aria-label="Topics"] a')) {
 console.log(
   "Verified every public project, draft, challenge, revision and topic.",
 );
+
+async function checkActivity() {
+  const panel = one("#progress");
+  const repo = panel.dataset.repository;
+  const plot = panel.querySelector(".plot")?.outerHTML;
+  const requests = [];
+  w.fetch = async (url, options) => {
+    requests.push([url, options]);
+    const pr = { base: {repo: {full_name:repo, private:false}}, number: 12,
+      merged_at: "2026-01-01", state: "closed", title: "untrusted", html_url:"https://example.invalid/" };
+    return {ok:true,json:async () => [pr, {...pr,number:13,base:{repo:{full_name:repo,private:true}}}]};
+  };
+  await w.showActivity(panel);
+  await w.showActivity(panel);
+  assert.equal(requests.length, 1);
+  assert(requests[0][0].startsWith("https://api.github.com/repos/" + repo + "/pulls?"));
+  assert.equal(requests[0][1].credentials, "omit");
+  assert.equal(requests[0][1].referrerPolicy, "no-referrer");
+  assert.equal(one("#progress .repoActivity").textContent, "Recent GitHub activity · #12 merged");
+  assert.equal(one("#progress .repoActivity a").href, "https://github.com/" + repo + "/pull/12");
+  assert.equal(panel.querySelector(".plot")?.outerHTML, plot);
+  console.log("Verified public activity isolation and request caching.");
+}
+checkActivity().catch(error => { console.error(error); process.exitCode = 1; });

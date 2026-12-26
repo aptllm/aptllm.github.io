@@ -42,7 +42,7 @@ addLink(start, "#proposals", "Review proposals →");
 dashboard.querySelector(".freeHint").textContent =
   "Start contributing for free →";
 dashboard.querySelector(".disclosure").textContent =
-  "Local measurements on pinned revisions. Scores include baselines. Confirmation is reported separately. Drafts are awaiting review.";
+  "Charts show reviewed measurements on pinned revisions. GitHub activity updates separately. Scores include baselines. Confirmation is reported separately. Drafts are awaiting review.";
 dashboard.querySelector("#activity h2").textContent = "Experiment results";
 dashboard.querySelector("#activity a[aria-label]")?.remove();
 dashboard
@@ -189,6 +189,11 @@ for (const [i, item] of items.entries()) {
     panel.querySelector("p").after(note);
   }
   panel.append(join);
+  panel.dataset.repository = project.repository;
+  const activity = d.createElement("small");
+  activity.className = "repoActivity";
+  addLink(activity, "https://github.com/" + project.repository + "/pulls", "Review pull requests ↗");
+  panel.append(activity);
   const template = d.createElement("template");
   template.id = "panel-" + item.id;
   template.content.append(panel);

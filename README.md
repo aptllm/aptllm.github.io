@@ -39,3 +39,9 @@ node tools/check.cjs
 ```
 
 Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number includes the project in `#proposals`. A project with no challenges has no chart or score. Evidence files under `results/<challenge-key>.json` must refer to the same pinned evaluator as the challenge.
+
+## GitHub activity and chart data
+
+Selecting a chart checks recent pull requests for that public repository through the anonymous GitHub API. If there are no pull requests, the panel links to the latest commit. The browser omits credentials and the referrer, caches responses for five minutes per repository and keeps a direct link if GitHub is unavailable. GitHub receives the visitor’s IP address. No workspace API or private experiment data is involved.
+
+A pull request, merge or successful workflow alone cannot supply a score. Chart points still come from the reviewed snapshot. For published paired results, include both revisions, solution digests, fingerprint, environment, exact command and raw paired values. The renderer checks that both means agree with the chart.
