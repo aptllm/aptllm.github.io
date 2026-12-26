@@ -1,0 +1,203 @@
+[
+  {
+    "name": "AptLLM Runner",
+    "repository": "aptllm/aptllm-runner",
+    "description": "Search policies and resource scheduling",
+    "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+    "draft": null,
+    "challenges": [
+      {
+        "id": "balance",
+        "title": "Balance parallel evaluation batches",
+        "metric": "P95 imbalance ratio",
+        "direction": "min",
+        "scores": [
+          1.1127928551308586,
+          1.1095386491114863
+        ],
+        "confirmation": [
+          1.1149832174297545,
+          1.125
+        ],
+        "outcome": "Regressed"
+      },
+      {
+        "id": "cache",
+        "title": "Reduce cache misses early in a search",
+        "metric": "Mean uncached bytes",
+        "direction": "min",
+        "scores": [
+          61692.19791666667,
+          61300.16927083333
+        ],
+        "confirmation": [
+          52931.8828125,
+          52927.87500000001
+        ],
+        "outcome": "Inconclusive"
+      },
+      {
+        "id": "rust-adaptive",
+        "title": "Escape plateaus while preserving refinement",
+        "metric": "Mean final error",
+        "direction": "min",
+        "scores": [
+          169.453125,
+          186.70703125,
+          182.38671875,
+          250.0625,
+          218.44140625,
+          131.38671875,
+          364.99609375,
+          159.12109375,
+          165.35546875,
+          368.26171875,
+          167.796875,
+          118.76953125
+        ],
+        "confirmation": [
+          173.3828125,
+          143.80078125
+        ],
+        "outcome": "Guard failed"
+      },
+      {
+        "id": "rust-coverage",
+        "title": "Cover more of the numeric search grid",
+        "metric": "Mean squared distance",
+        "direction": "min",
+        "scores": [
+          3045.7989501953125,
+          2911.4515380859375,
+          3032.1923828125,
+          3394.4755859375,
+          2773.0625,
+          2637.21240234375,
+          2807.1480712890625,
+          2571.4002685546875,
+          2513.1060791015625,
+          2532.62451171875,
+          2519.8106689453125,
+          2520.6881103515625
+        ],
+        "confirmation": [
+          3041.3089599609375,
+          2542.7491455078125
+        ],
+        "outcome": "Improved"
+      },
+      {
+        "id": "rust-refinement",
+        "title": "Refine promising numeric checkpoints",
+        "metric": "Mean squared distance",
+        "direction": "min",
+        "scores": [
+          186.0625,
+          265.9375,
+          218.578125,
+          161.640625,
+          177.578125,
+          180.6875,
+          470.28125,
+          137.109375,
+          224.546875,
+          535.0625,
+          221.734375,
+          293.734375
+        ],
+        "confirmation": [
+          277.234375,
+          203.203125
+        ],
+        "outcome": "Improved"
+      },
+      {
+        "id": "search",
+        "title": "Find better compression settings in eight trials",
+        "metric": "Mean compressed bytes",
+        "direction": "min",
+        "scores": [
+          2439.0,
+          2372.125
+        ],
+        "confirmation": [
+          2494.0,
+          2506.6875
+        ],
+        "outcome": "Regressed"
+      }
+    ]
+  },
+  {
+    "name": "Epichord",
+    "repository": "Epistates/epichord",
+    "description": "Audio resampling and speech boundaries",
+    "revision": "0b2a9be8dc56b8005d29c54c9cfd1d30c10285d0",
+    "draft": 1,
+    "challenges": [
+      {
+        "id": "resample",
+        "title": "Reduce heap use during audio resampling",
+        "metric": "Requested bytes",
+        "direction": "min",
+        "scores": [
+          2049424,
+          1238768
+        ],
+        "outcome": "Improved"
+      },
+      {
+        "id": "speech",
+        "title": "Find speech boundaries in noise",
+        "metric": "Mislabeled samples",
+        "direction": "min",
+        "scores": [
+          4919
+        ],
+        "outcome": "Baseline"
+      }
+    ]
+  },
+  {
+    "name": "CompressLLM",
+    "repository": "Epistates/compressllm",
+    "description": "Code snapshot compression",
+    "revision": "c4c534fdf745328b4dbb5f8c9ec72cec75bd80bd",
+    "draft": 1,
+    "challenges": [
+      {
+        "id": "diff",
+        "title": "Reduce heap use for code snapshot diffs",
+        "metric": "Requested bytes",
+        "direction": "min",
+        "scores": [
+          1190049
+        ],
+        "outcome": "Baseline"
+      }
+    ]
+  },
+  {
+    "name": "PMetal",
+    "repository": "Epistates/pmetal",
+    "description": "CPU tokenization throughput",
+    "revision": "ba5652e13eff53730f935fdb65be2721487e737a",
+    "draft": 53,
+    "challenges": [
+      {
+        "id": "tokenize",
+        "title": "Tune CPU tokenization parallelism",
+        "metric": "Median speedup",
+        "direction": "max"
+      }
+    ]
+  },
+  {
+    "name": "TurboMCP",
+    "repository": "Epistates/turbomcp",
+    "description": "Dispatch and codec instruction counts",
+    "revision": "37bf01837ddfe89a0c6cd6b9a1bd90c1ab3e7740",
+    "draft": 156,
+    "challenges": []
+  }
+]

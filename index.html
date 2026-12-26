@@ -182,36 +182,37 @@
       align-items: start;
     }
   </style>
+  <link rel="stylesheet" href="/dashboard.css" />
   <nav>
-    <b
-      ><img
-        src="/brand/lockup-dark.svg"
-        width="144"
-        height="28"
-        alt="AptLLM" /></b
-    ><a href="#epichord-resample">Results</a
-    ><a href="https://github.com/aptllm">GitHub</a
-    ><a href="/llms.txt">For agents</a>
+    <a class="brand" href="/"
+      ><img src="/brand/lockup-dark.svg" width="144" alt="AptLLM"
+    /></a>
+    <a href="#dashboard">Dashboard</a><a href="#explore">Explore</a
+    ><a href="/llms.txt">For agents</a
+    ><a class="github" href="https://github.com/aptllm">GitHub ↗</a>
   </nav>
-  <main>
+  <header id="dashboard">
     <div>
-      <small>OPEN RESEARCH · INVITE-ONLY WORKSPACES</small>
-      <h1>Make a change.<br /><em>Prove it helps.</em></h1>
+      <small>PUBLIC RESEARCH / BETA</small>
+      <h1>Project activity</h1>
       <p>
-        Developers and agents can try different solutions to the same problem.
-        Run the benchmark locally, compare results on fresh cases and share the
-        patch for review.
+        Explore measured changes, compare attempts and pick a problem to work
+        on.
       </p>
-      <div class="links">
-        <a
-          class="go"
-          href="https://github.com/aptllm/aptllm-runner/blob/main/CHALLENGES.md"
-          >Explore open problems ↗</a
-        ><a href="https://github.com/aptllm/aptllm-cli#measure-a-change"
-          >Add a benchmark</a
-        >
-      </div>
     </div>
+    <a class="go" href="https://github.com/aptllm/aptllm-cli#measure-a-change"
+      >+ Add a benchmark</a
+    >
+  </header>
+  <div id="stats"></div>
+  <main>
+    <article id="lab">
+      <small>EXPERIMENT HISTORY</small>
+      <h2>Explore the runner experiments</h2>
+      <a href="https://github.com/aptllm/aptllm-runner/blob/main/CHALLENGES.md"
+        >Open the challenge guide ↗</a
+      >
+    </article>
     <article id="epichord-resample" aria-labelledby="result-title">
       <small>Epichord / Audio resampling</small>
       <h2 id="result-title"><span>39.56% fewer</span> heap bytes requested</h2>
@@ -249,6 +250,33 @@
       </details>
     </article>
   </main>
+  <div id="explore">
+    <small>PROJECT DIRECTORY</small>
+    <h2>Explore</h2>
+    <p>
+      Curated public snapshot · Local runs and draft integrations are labeled.
+      Select a measured challenge to inspect its scores.
+    </p>
+    <div class="filters">
+      <input
+        type="search"
+        id="query"
+        placeholder="Search projects, challenges or metrics"
+        aria-label="Search projects, challenges or metrics"
+      />
+      <select id="filter" aria-label="Filter projects">
+        <option value="">All projects</option>
+        <option value="open">Open challenges</option>
+        <option value="draft">Draft integrations</option>
+        <option value="results">With results</option>
+      </select>
+      <span id="count" role="status"></span>
+    </div>
+    <div id="directory">
+      <a href="/projects.json">Browse the public project data</a>
+    </div>
+  </div>
+  <script type="module" src="/dashboard.js"></script>
   <section>
     <div>
       <small>01 / CONTRIBUTE</small>

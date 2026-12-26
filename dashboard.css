@@ -1,0 +1,238 @@
+body {
+  width: min(94%, 1680px);
+  background:
+    radial-gradient(ellipse at 80% 0, #10223d 0, transparent 44%), #060b1a;
+  color: #eff5ff;
+  font-size: 16px;
+}
+.brand {
+  margin-right: 14px;
+}
+.github {
+  margin-left: auto;
+}
+nav a {
+  text-decoration: none;
+  color: #ccdaef;
+}
+nav a:hover,
+nav a.active {
+  color: #00d9b0;
+}
+nav img {
+  width: 132px;
+  height: auto;
+}
+nav {
+  padding: 20px 0;
+}
+header,
+.filters,
+.row,
+#stats,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+header {
+  margin: 38px 0 24px;
+}
+h1 {
+  font-size: clamp(38px, 4vw, 60px);
+  margin: 7px 0;
+}
+p {
+  margin: 10px 0 18px;
+}
+#stats {
+  margin-bottom: 20px;
+  gap: 10px;
+}
+#stats div {
+  flex: 1 0 135px;
+  border: 1px solid #263759;
+  background: #0a1428;
+  border-radius: 12px;
+  padding: 14px 20px;
+  color: #b9c6e2;
+}
+#stats b {
+  color: white;
+  font-size: 23px;
+  margin-right: 10px;
+}
+main {
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+  padding: 0;
+}
+article {
+  padding: clamp(18px, 2vw, 32px);
+  background: #0c162c;
+}
+#lab h2 {
+  font-size: 23px;
+  margin: 12px 0;
+}
+#lab svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  margin: 20px 0 4px;
+}
+.legend,
+#count,
+.note {
+  font-size: 14px;
+  color: #bccde8;
+}
+.legend b,
+.gain {
+  color: #00d9b0;
+}
+.legend i {
+  color: #ac9dff;
+  font-style: normal;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #374866;
+  border-radius: 9px;
+  background: #091226;
+  padding: 10px 14px;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+button.selected {
+  background: #14304a;
+  border-color: #00d9b0;
+}
+input[type="range"] {
+  padding: 0;
+  width: 100%;
+  accent-color: #00d9b0;
+  cursor: pointer;
+}
+#explore {
+  margin: 54px 0;
+  scroll-margin-top: 20px;
+}
+#explore h2 {
+  font-size: 36px;
+  margin: 4px 0;
+}
+.filters {
+  margin: 22px 0;
+}
+.filters input {
+  flex: 1 1 300px;
+}
+#directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+}
+#directory article {
+  padding: 22px;
+}
+#directory h3 {
+  font-size: 21px;
+  margin: 0;
+}
+#directory a {
+  font-size: 14px;
+}
+#directory button {
+  width: 100%;
+  text-align: left;
+  margin: 4px 0;
+  font-size: 15px;
+}
+#directory button span {
+  display: block;
+  color: #adc3e1;
+  font-size: 13px;
+  margin-top: 5px;
+}
+#directory .row:last-child {
+  margin-top: 14px;
+}
+#lab .note {
+  margin-top: 14px;
+}
+#lab output {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+#lab a {
+  font-size: 14px;
+}
+#lab .pair {
+  margin-top: 15px;
+}
+#lab .track {
+  background: #22304b;
+  overflow: hidden;
+}
+#lab .track div {
+  height: 100%;
+  background: #a99cff;
+}
+#lab .track:last-of-type div {
+  background: #00d9b0;
+}
+body.browse header,
+body.browse main,
+body.browse #stats {
+  display: none;
+}
+@media (max-width: 920px) {
+  main {
+    grid-template-columns: 100%;
+  }
+  nav {
+    gap: 15px;
+  }
+  .brand {
+    margin: 0;
+  }
+  #stats div {
+    padding: 10px;
+    flex-basis: 40%;
+  }
+}
+@media (max-width: 550px) {
+  .brand {
+    width: 100%;
+  }
+  .github {
+    margin: 0;
+  }
+  nav {
+    font-size: 14px;
+    gap: 12px;
+  }
+  #stats div {
+    font-size: 13px;
+  }
+  #stats b {
+    display: block;
+  }
+  #lab h2 {
+    font-size: 20px;
+  }
+}

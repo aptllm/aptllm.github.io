@@ -9,3 +9,11 @@ This static site introduces reproducible experiments. Start with the [runner cha
 Run `python3 -m http.server 8080 --bind 127.0.0.1` here and open http://127.0.0.1:8080/. Check the quickstart, favicon and brand download. Keep the links in `index.html` and `llms.txt` consistent with the [project directory](https://github.com/aptllm/.github/blob/main/projects.json).
 
 GitHub Pages publishes the root of main. Preserve the custom domain in CNAME. Check the apex and www over HTTPS after publication. Keep credentials and private workspace data out of this repository.
+
+## Update the public dashboard
+
+The dashboard loads only the reviewed public snapshot in [projects.json](projects.json). Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
+
+Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
+
+Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by outcome, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision.
