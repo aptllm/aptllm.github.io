@@ -172,8 +172,8 @@
     "name": "Epichord",
     "repository": "Epistates/epichord",
     "description": "Audio resampling and speech boundaries",
-    "revision": "0b2a9be8dc56b8005d29c54c9cfd1d30c10285d0",
-    "draft": 1,
+    "revision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
+    "draft": null,
     "challenges": [
       {
         "id": "resample",
@@ -221,8 +221,8 @@
     "name": "CompressLLM",
     "repository": "Epistates/compressllm",
     "description": "Code snapshot compression",
-    "revision": "c4c534fdf745328b4dbb5f8c9ec72cec75bd80bd",
-    "draft": 1,
+    "revision": "7fca38bcf00f1d59af9563cd1dbcc064cafe4394",
+    "draft": null,
     "challenges": [
       {
         "id": "diff",
@@ -230,9 +230,10 @@
         "metric": "Requested bytes",
         "direction": "min",
         "scores": [
-          1190049
+          1190049,
+          2593
         ],
-        "outcome": "Baseline",
+        "outcome": "Improved",
         "topics": [
           "Compression",
           "Memory efficiency",

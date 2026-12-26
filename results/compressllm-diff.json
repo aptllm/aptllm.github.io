@@ -1,0 +1,37 @@
+{
+  "metric": "Heap bytes requested for localized code edits",
+  "guardsPassed": [
+    "exact diff hunks",
+    "added and removed line counts",
+    "bounded output",
+    "unchanged input"
+  ],
+  "project": "Epistates/compressllm",
+  "challenge": "diff",
+  "status": "local-replay",
+  "candidatePublished": true,
+  "benchmark": "ee9c4bf852d704960936e6fada31db2e78221a9ef0dc753f84273601c9f34659",
+  "evaluator": "https://github.com/Epistates/compressllm/tree/7fca38bcf00f1d59af9563cd1dbcc064cafe4394/challenges/diff",
+  "direction": "min",
+  "baseline": [
+    1190049,
+    1190049,
+    1190049
+  ],
+  "candidate": [
+    2593,
+    2593,
+    2593
+  ],
+  "environment": {
+    "os": "macOS",
+    "architecture": "arm64",
+    "rustc": "1.101.0",
+    "cli": "0.4.0"
+  },
+  "baseRevision": "01acf458d1fa452ebde26205e8a376d4c85ea446",
+  "candidateRevision": "7fca38bcf00f1d59af9563cd1dbcc064cafe4394",
+  "baseSha256": "d3fd08a25956cc2c153ff9bc2832eb447cb258e2463032a9026382756a3e7449",
+  "candidateSha256": "d9098ba4e588a8758effabe97f455fdf952746a9d66e83adbe7f5f6a50b62bf0",
+  "command": "aptllm --challenge diff compare --base 01acf458d1fa452ebde26205e8a376d4c85ea446 --repeat 3"
+}

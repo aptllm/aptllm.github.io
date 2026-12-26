@@ -57,6 +57,17 @@ for (const project of projects) {
       all(".challenge.selected .tags a").map((el) => el.textContent),
       c.topics,
     );
+    const evidence = one('#progress a[href^="/results/"]');
+    if (evidence) {
+      const data = JSON.parse(read(evidence.pathname.slice(1)));
+      assert.equal(data.project, project.repository);
+      assert.equal(data.challenge, c.id);
+      if (data.candidatePublished) {
+        assert.equal(one("#progress .join code").textContent, data.command);
+        assert.equal(one('#progress a[href*="/compare/"]').href,
+          base + "/compare/" + data.baseRevision + "..." + project.revision);
+      }
+    }
     if (c.scores?.length) {
       go(link.hash + "/0");
       assert.match(one("#progress [data-readout]").textContent, /Baseline/);

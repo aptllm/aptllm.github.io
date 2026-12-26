@@ -139,18 +139,39 @@ for (const [i, item] of items.entries()) {
   if (fs.existsSync(file)) {
     const evidence = JSON.parse(read(file));
     assert.equal(evidence.evaluator, item.href);
+    assert.equal(evidence.project, project.repository);
+    assert.equal(evidence.challenge, item.href.split("/").pop());
+    assert.equal(evidence.direction, item.direction);
+    if (evidence.candidatePublished) {
+      assert.equal(evidence.candidateRevision, project.revision);
+      assert.match(evidence.baseRevision, /^[a-f0-9]{40}$/);
+      for (const hash of [evidence.benchmark, evidence.baseSha256, evidence.candidateSha256])
+        assert.match(hash, /^[a-f0-9]{64}$/);
+      assert.ok(evidence.baseline.length > 0);
+      assert.equal(evidence.baseline.length, evidence.candidate.length);
+      assert.equal(item.points.length, 2);
+      for (const [i, runs] of [evidence.baseline, evidence.candidate].entries())
+        assert.ok(runs.every(Number.isFinite) &&
+          runs.reduce((a, b) => a + b, 0) / runs.length === item.points[i].score,
+          "Paired evidence disagrees with chart " + item.id);
+      command.textContent = "aptllm --challenge " + evidence.challenge +
+        " compare --base " + evidence.baseRevision + " --repeat " + evidence.baseline.length;
+      assert.equal(evidence.command, command.textContent);
+    }
     const note = d.createElement("p");
     if (evidence.baseline.length && evidence.candidate.length) {
       const mean = (values) =>
         values.reduce((a, b) => a + b, 0) / values.length;
-      const change =
-        100 * (mean(evidence.candidate) / mean(evidence.baseline) - 1);
+      const before = mean(evidence.baseline);
+      const after = mean(evidence.candidate);
+      const change = before > 0 ? 100 * (after / before - 1) : null;
       note.append(
         evidence.metric +
           " · " +
-          (change > 0 ? "+" : "") +
-          change.toFixed(2) +
-          "% · " +
+          before.toLocaleString("en-US", { maximumSignificantDigits: 8 }) + " → " +
+          after.toLocaleString("en-US", { maximumSignificantDigits: 8 }) +
+          (change === null ? "" : " (" + (change > 0 ? "+" : "") + change.toFixed(2) + "%)") +
+          " · Local replay, " +
           evidence.baseline.length +
           " baseline and " +
           evidence.candidate.length +
@@ -159,6 +180,11 @@ for (const [i, item] of items.entries()) {
     }
     if (evidence.candidatePublished === false)
       note.append("Candidate unpublished. ");
+    if (evidence.candidatePublished) {
+      addLink(note, "https://github.com/" + project.repository + "/compare/" +
+        evidence.baseRevision + "..." + project.revision, "Review changes ↗");
+      note.append(" · ");
+    }
     addLink(note, "/" + file, "View evidence ↗");
     panel.querySelector("p").after(note);
   }

@@ -2,14 +2,36 @@
   "project": "Epistates/epichord",
   "challenge": "resample",
   "status": "local-replay",
-  "candidatePublished": false,
+  "candidatePublished": true,
   "benchmark": "fd97f1e3c3b182b3c52df7dcbf48bcb5f66383a23eed39b87f7230a3c5b0d28f",
-  "evaluator": "https://github.com/Epistates/epichord/tree/0b2a9be8dc56b8005d29c54c9cfd1d30c10285d0/challenges/resample",
+  "evaluator": "https://github.com/Epistates/epichord/tree/a5dd0c19420ad3548a0db1371026b4cd1802d138/challenges/resample",
   "metric": "Cumulative heap bytes requested across four audio conversions",
   "direction": "min",
-  "baseline": [2049424, 2049424, 2049424],
-  "candidate": [1238768, 1238768, 1238768],
-  "guardsPassed": ["output length", "finite samples", "passband error", "alias rejection"],
-  "environment": {"os": "macOS", "architecture": "arm64", "rustc": "1.100.1", "cli": "0.3.1"},
-  "command": "aptllm --challenge resample baseline"
+  "baseline": [
+    2049424,
+    2049424,
+    2049424
+  ],
+  "candidate": [
+    1238768,
+    1238768,
+    1238768
+  ],
+  "guardsPassed": [
+    "output length",
+    "finite samples",
+    "passband error",
+    "alias rejection"
+  ],
+  "environment": {
+    "os": "macOS",
+    "architecture": "arm64",
+    "rustc": "1.100.1",
+    "cli": "0.4.0"
+  },
+  "command": "aptllm --challenge resample compare --base 9495832cd8e6a41b49d4f77d65041a0135820a20 --repeat 3",
+  "baseRevision": "9495832cd8e6a41b49d4f77d65041a0135820a20",
+  "candidateRevision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
+  "baseSha256": "1b62ba9d71f35c3fe820d6371be63d465921277885b9251da45e3e218e3a4644",
+  "candidateSha256": "ae893e5c4b843c25c10ddb90aae27cc81442f1fba377159cb7dde30e34f4ca5f"
 }
