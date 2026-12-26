@@ -1,0 +1,20 @@
+name: Public workspace access
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  signed-out:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check the public dashboard and GitHub sign-in redirect
+        run: |
+          set -eu
+          origin=https://app.aptllm.com
+          curl -4fsS --max-time 15 "$origin/" -o dashboard
+          grep -Fq 'Open beta' dashboard
+          grep -Fq 'action="/login"' dashboard
+          response=$(curl -4fsS --max-time 15 -o /dev/null -w '%{http_code} %{redirect_url}' -H "Origin: $origin" -d '' "$origin/login")
+          [[ "$response" == "303 https://github.com/login/oauth/authorize?"* ]]
