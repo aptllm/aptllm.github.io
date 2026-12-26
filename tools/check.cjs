@@ -148,4 +148,61 @@ async function checkResults() {
   assert.equal(one(".ciResults"),null);
   console.log("Verified attempt history, benchmark isolation and withdrawal.");
 }
-checkActivity().then(checkResults).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
+async function checkDirectory() {
+  Object.defineProperty(w.document, "hidden", { configurable: true, value: false });
+  const offer = { repository: "public-owner/search", slug: "gh-42-find", title: "<b>Find sources</b>",
+    challenge: "find", revision: "a".repeat(40) };
+  const report = { repository: offer.repository, challenge: "speed", source: "repository-reported",
+    direction: "min", benchmark: "b".repeat(64), revision: offer.revision,
+    run: "123", attempt: "2", outcome: "measured", score: 3 };
+  let data = { challenges: [offer, {...offer, repository:"../secret"}, {...offer,slug:"../path"}],
+    reports: [report, {...report, repository: projects[0].repository},
+      {...report, repository:"unknown/search", source:"private"}] };
+  w.fetch = async (url, options) => {
+    assert.equal(url, "https://app.aptllm.com/public/directory");
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.redirect, "error");
+    return {ok:true,json:async () => data};
+  };
+  go("#projects");
+  await w.refreshDirectory();
+  assert.equal(entries().length, projects.length + 1);
+  go("#orgs/public-owner");
+  assert.equal(entries().length, 1);
+  const entry = entries()[0];
+  assert.equal(entry.dataset.repo, offer.repository);
+  assert.equal(entry.querySelector("b"), null);
+  assert.equal(entry.querySelectorAll("li").length, 2);
+  assert(entry.querySelector('a[href="https://app.aptllm.com/projects/gh-42-find"]'));
+  assert(entry.querySelector('a[href$="/actions/runs/123/attempts/2"]'));
+  go(entry.querySelector("h2 a").hash);
+  assert.equal(entries().length, 1);
+  go("#explore");
+  const search = one("#explore input[type=search]");
+  search.value = "public-owner";
+  search.dispatchEvent(new w.Event("input", {bubbles:true}));
+  assert.equal(all("#explore .livePublications li").length, 2);
+  go("#projects");
+  const original = data;
+  let resolve;
+  const fetch = w.fetch;
+  w.fetch = () => new Promise(done => { resolve = done; });
+  const stale = w.refreshDirectory();
+  w.fetch = fetch;
+  data = { challenges:[], reports:[] };
+  await w.refreshDirectory();
+  resolve({ok:true, json:async () => original});
+  await stale;
+  assert.equal(entries().length, projects.length);
+  assert.equal(all("[data-live-entry]").length, 0);
+  data = original;
+  await w.refreshDirectory();
+  assert.equal(entries().length, projects.length + 1);
+  w.fetch = async () => { throw Error("offline"); };
+  await w.refreshDirectory();
+  assert.equal(entries().length, projects.length);
+  assert.equal(all("[data-live-entry]").length, 0);
+  console.log("Verified public discovery, search, organization, withdrawal, stale response and outage.");
+}
+checkActivity().then(checkResults).then(checkDirectory).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
