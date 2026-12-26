@@ -1,3 +1,4 @@
+const dashboardTitle = document.title;
 const one = (s) => document.querySelector(s);
 const all = (s) => Array.from(document.querySelectorAll(s));
 const cards = all(".challenge");
@@ -37,7 +38,8 @@ async function showResults(panel) {
   pendingResults?.abort();
   panel.querySelector(".ciResults")?.remove();
   const { repository, challenge } = panel.dataset;
-  if (!window.fetch || !repository || !challenge) return;
+  if (!document.documentElement.hasAttribute("data-public-results") ||
+      !window.fetch || !repository || !challenge) return;
   const controller = new AbortController();
   pendingResults = controller;
   const timer = setTimeout(() => controller.abort(), 6000);
@@ -171,7 +173,8 @@ function update() {
   const [route, key] = path.split("/");
   const view = route === "proposals" ? "projects" : route;
   const browse = view === "explore";
-  const directory = view === "projects";
+  const directory = view === "projects" || view === "orgs";
+  document.title = dashboardTitle;
   if (directory || browse) clearResults();
   one("#dashboard").hidden = browse || directory;
   one("#explore").hidden = !browse;
@@ -192,7 +195,8 @@ function update() {
     .toLowerCase();
   if (directory) {
     const topic = new URLSearchParams(query).get("topic");
-    const repo = decode(key || "");
+    const owner = view === "orgs" ? decode(key || "") : "";
+    const repo = view === "projects" ? decode(key || "") : "";
     const page = one("#projectDirectory");
     page
       .querySelector(".projectDirectoryGrid")
@@ -200,13 +204,15 @@ function update() {
     for (const a of all("#projectDirectory .directoryTabs a"))
       a.setAttribute(
         "aria-current",
-        a.dataset.view === view ? "page" : "false",
+        a.dataset.view === "projects" ? "page" : "false",
       );
     for (const a of all("#projectDirectory [data-topic]"))
-      a.href = "#" + view + "?topic=" + encodeURIComponent(a.dataset.topic);
+      a.href = (owner ? "#orgs/" + encodeURIComponent(owner) : "#projects") +
+        "?topic=" + encodeURIComponent(a.dataset.topic);
     const visible = repositories.filter((el) => {
       const ok =
-        (!repo || repo === el.dataset.repo) &&
+        (!owner || owner.toLowerCase() === el.dataset.repo.split("/")[0].toLowerCase()) &&
+        (!repo || repo.toLowerCase() === el.dataset.repo.toLowerCase()) &&
         (!topic ||
           [...el.querySelectorAll("[data-topic]")].some(
             (a) => a.dataset.topic === topic,
@@ -215,13 +221,14 @@ function update() {
       el.hidden = !ok;
       return ok;
     });
+    const name = owner || repo;
+    if (name) document.title = name + " · AptLLM";
     page.querySelector(".directorySummary h2").textContent =
-      (topic || "Projects") +
-      " · " +
-      visible.length;
+      [name || "Projects", topic, repo ? null : String(visible.length)].filter(Boolean).join(" · ");
     const clear = page.querySelector(".directorySummary a");
-    clear.href = "#" + view;
-    clear.hidden = !(topic || repo || q);
+    clear.href = "#projects";
+    clear.hidden = !(topic || repo || owner || q);
+    clear.textContent = name ? "All projects" : "Clear filters";
     projectEmpty.hidden = !!visible.length;
     projectEmpty.textContent = "No matches. Try another topic or search term.";
     return;

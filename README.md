@@ -12,7 +12,7 @@ GitHub Pages publishes the root of main. Preserve the custom domain in CNAME. Ch
 
 ## Update the public dashboard
 
-The dashboard uses a reviewed public snapshot in [projects.json](projects.json). A separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
+The dashboard uses a reviewed public snapshot in [projects.json](projects.json). Project and organization links use local directory routes so they work independently of app deployments. Enable the optional feed by adding `data-public-results` to the root HTML element only after verifying anonymous access, CORS and withdrawal on the live app. When enabled, a separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
 
 Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 

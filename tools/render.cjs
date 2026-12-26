@@ -89,7 +89,9 @@ function routes(el) {
     const url = new URL(a.getAttribute("href"), "https://aptllm.com");
     const get = (k) => url.searchParams.get(k);
     if (url.pathname.startsWith("/orgs/") || url.pathname.startsWith("/projects/"))
-      a.href = "https://app.aptllm.com" + url.pathname;
+      a.href = url.pathname.startsWith("/orgs/")
+        ? "#orgs/" + encodeURIComponent(url.pathname.slice(6))
+        : "#projects/" + encodeURIComponent(url.pathname.slice(10));
     else if (url.pathname === "/configure")
       a.href = "https://github.com/aptllm/aptllm-cli#measure-a-change";
     else if (get("chart")) {
@@ -195,7 +197,7 @@ for (const [i, item] of items.entries()) {
     addLink(note, "/" + file, "View evidence ↗");
     panel.querySelector("p").after(note);
   }
-  addLink(join, "https://app.aptllm.com/projects/" + project.repository, "Project page ↗");
+  addLink(join, "#projects/" + encodeURIComponent(project.repository), "Project page →");
   panel.append(join);
   panel.dataset.repository = project.repository;
   panel.dataset.challenge = item.href.split("/").pop();
