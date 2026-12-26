@@ -11,6 +11,9 @@ w.scrollTo = w.Element.prototype.scrollIntoView = () => {};
 w.eval(read("dashboard.js"));
 const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
+assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
+assert.match(one("header").textContent, /Open beta/);
+assert.doesNotMatch(read("llms.txt"), /invite-only/i);
 function go(hash) {
   w.history.replaceState(null, "", hash);
   w.dispatchEvent(new w.Event("hashchange"));

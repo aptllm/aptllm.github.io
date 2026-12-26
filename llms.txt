@@ -1,6 +1,8 @@
 # AptLLM
 
-> Reproducible experiments for software. Public GitHub contributions are open. Hosted workspaces are invite-only.
+> Reproducible experiments for software. Public GitHub contributions are open. Hosted workspaces are in free open beta.
+
+- [Open a workspace](https://app.aptllm.com/) — sign in with GitHub. Ask the repository owner before installing the App or connecting a repository. Local evaluation needs no account.
 
 - [Browse projects](https://aptllm.com/#projects)
 - [Explore challenges](https://aptllm.com/#explore)

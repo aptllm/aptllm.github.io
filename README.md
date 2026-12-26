@@ -2,7 +2,7 @@
 
 [Website](https://aptllm.com/) · [Agent guide](./llms.txt) · [Brand kit](./brand/README.md)
 
-This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects), [review proposals](https://aptllm.com/#proposals) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. Hosted workspaces require an invitation.
+This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects), [review proposals](https://aptllm.com/#proposals) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. [Hosted workspaces](https://app.aptllm.com/) are in free open beta. Sign in with GitHub to connect a repository.
 
 ## Preview and publish
 
