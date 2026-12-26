@@ -1,0 +1,15 @@
+{
+  "project": "Epistates/epichord",
+  "challenge": "resample",
+  "status": "local-replay",
+  "candidatePublished": false,
+  "benchmark": "fd97f1e3c3b182b3c52df7dcbf48bcb5f66383a23eed39b87f7230a3c5b0d28f",
+  "evaluator": "https://github.com/Epistates/epichord/tree/0b2a9be8dc56b8005d29c54c9cfd1d30c10285d0/challenges/resample",
+  "metric": "Cumulative heap bytes requested across four audio conversions",
+  "direction": "min",
+  "baseline": [2049424, 2049424, 2049424],
+  "candidate": [1238768, 1238768, 1238768],
+  "guardsPassed": ["output length", "finite samples", "passband error", "alias rejection"],
+  "environment": {"os": "macOS", "architecture": "arm64", "rustc": "1.100.1", "cli": "0.3.1"},
+  "command": "aptllm --challenge resample baseline"
+}

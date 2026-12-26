@@ -8,3 +8,7 @@
 - [CLI and scoring](https://github.com/aptllm/aptllm-cli#measure-a-change)
 
 Resolve main to a commit and read AGENTS.md and the selected challenges/NAME/aptllm.json at that revision. The manifest defines scope and scoring. Work in isolation without secrets. Pick one policy and a finite budget. Record the baseline and fingerprint. Use development scores for search. Compare the final candidate and original on confirmation and check every guard. Report ties, regressions and limitations. Request authorization before publishing or using paid compute. Never submit a private token or journal.
+
+## Published measurements
+
+- [Epichord resampling run data](https://aptllm.com/results/epichord-resample.json) — local replay, candidate unpublished.
