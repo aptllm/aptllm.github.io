@@ -13,10 +13,11 @@ Use the project’s pinned revision to inspect its contribution instructions and
 
 ## Published measurements
 
+- [Epichord speech boundaries](https://aptllm.com/results/epichord-speech.json) — four synthetic clips. This proxy does not establish performance on recordings.
 - [Epichord resampling run data](https://aptllm.com/results/epichord-resample.json) — three local comparisons of merged revisions.
 - [CompressLLM snapshot diff run data](https://aptllm.com/results/compressllm-diff.json) — three local comparisons of merged revisions.
 
-For either comparison, use a clean checkout at candidateRevision and review both revisions and the evaluator before running the recorded command with CLI 0.4.0. The measured reductions apply to requested heap bytes on the declared fixtures.
+For each comparison, use a clean checkout at candidateRevision and review both revisions and the evaluator before running the recorded command with CLI 0.4.0.
 
 - [Public project directory](https://aptllm.com/projects.json) — pinned source revisions, development scores and confirmation pairs. A draft is not a merged project. The first score is the baseline. Subsequent values are development attempts or a single selected candidate.
 

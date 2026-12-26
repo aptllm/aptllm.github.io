@@ -63,9 +63,10 @@ for (const project of projects) {
       assert.equal(data.project, project.repository);
       assert.equal(data.challenge, c.id);
       if (data.candidatePublished) {
+        assert(one('#progress a[href="' + data.evaluator + '"]'));
         assert.equal(one("#progress .join code").textContent, data.command);
         assert.equal(one('#progress a[href*="/compare/"]').href,
-          base + "/compare/" + data.baseRevision + "..." + project.revision);
+          base + "/compare/" + data.baseRevision + "..." + data.candidateRevision);
       }
     }
     if (c.scores?.length) {

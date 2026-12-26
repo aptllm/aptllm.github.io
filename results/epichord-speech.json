@@ -1,0 +1,35 @@
+{
+  "project": "Epistates/epichord",
+  "challenge": "speech",
+  "status": "local-replay",
+  "candidatePublished": true,
+  "benchmark": "a0bd8ee3d3fafe494afe120d2ab16d97bdafe25ea343867723306645539ec8c9",
+  "evaluator": "https://github.com/Epistates/epichord/tree/da755c454ec228182a2f7cc2a2917f859adcbd75/challenges/speech",
+  "metric": "Mislabeled samples across four synthetic clips",
+  "direction": "min",
+  "baseline": [
+    4919,
+    4919,
+    4919
+  ],
+  "candidate": [
+    2362,
+    2362,
+    2362
+  ],
+  "guardsPassed": [
+    "ordered non-overlapping regions within clip",
+    "less than 10% error per clip"
+  ],
+  "environment": {
+    "os": "macOS",
+    "architecture": "arm64",
+    "rustc": "1.100.1",
+    "cli": "0.4.0"
+  },
+  "command": "aptllm --challenge speech compare --base a5dd0c19420ad3548a0db1371026b4cd1802d138 --repeat 3",
+  "baseRevision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
+  "candidateRevision": "da755c454ec228182a2f7cc2a2917f859adcbd75",
+  "baseSha256": "3a65f8202fd1f0842256bdad9958f983c528f8c15d79961975708cb614b229b0",
+  "candidateSha256": "ebac3b07cabdac8fdd4a91a7793dd5f8299afbbbabab0b911d4367dec412d31b"
+}

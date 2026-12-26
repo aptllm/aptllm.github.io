@@ -138,12 +138,15 @@ for (const [i, item] of items.entries()) {
   const file = "results/" + item.id + ".json";
   if (fs.existsSync(file)) {
     const evidence = JSON.parse(read(file));
-    assert.equal(evidence.evaluator, item.href);
+    const revision = evidence.candidatePublished ? evidence.candidateRevision : project.revision;
+    assert.match(revision, /^[a-f0-9]{40}$/);
+    assert.equal(evidence.evaluator, "https://github.com/" + project.repository +
+      "/tree/" + revision + "/challenges/" + evidence.challenge);
     assert.equal(evidence.project, project.repository);
     assert.equal(evidence.challenge, item.href.split("/").pop());
     assert.equal(evidence.direction, item.direction);
     if (evidence.candidatePublished) {
-      assert.equal(evidence.candidateRevision, project.revision);
+
       assert.match(evidence.baseRevision, /^[a-f0-9]{40}$/);
       for (const hash of [evidence.benchmark, evidence.baseSha256, evidence.candidateSha256])
         assert.match(hash, /^[a-f0-9]{64}$/);
@@ -181,8 +184,10 @@ for (const [i, item] of items.entries()) {
     if (evidence.candidatePublished === false)
       note.append("Candidate unpublished. ");
     if (evidence.candidatePublished) {
+      addLink(note, evidence.evaluator, "Replay at " + revision.slice(0, 7) + " ↗");
+      note.append(" · ");
       addLink(note, "https://github.com/" + project.repository + "/compare/" +
-        evidence.baseRevision + "..." + project.revision, "Review changes ↗");
+        evidence.baseRevision + "..." + revision, "Review changes ↗");
       note.append(" · ");
     }
     addLink(note, "/" + file, "View evidence ↗");

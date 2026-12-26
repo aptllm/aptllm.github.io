@@ -172,7 +172,7 @@
     "name": "Epichord",
     "repository": "Epistates/epichord",
     "description": "Audio resampling and speech boundaries",
-    "revision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
+    "revision": "da755c454ec228182a2f7cc2a2917f859adcbd75",
     "draft": null,
     "challenges": [
       {
@@ -198,9 +198,10 @@
         "metric": "Mislabeled samples",
         "direction": "min",
         "scores": [
-          4919
+          4919,
+          2362
         ],
-        "outcome": "Baseline",
+        "outcome": "Improved",
         "topics": [
           "Audio",
           "Speech detection",

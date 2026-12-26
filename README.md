@@ -38,7 +38,7 @@ node tools/render.cjs /path/to/public-dashboard.json
 node tools/check.cjs
 ```
 
-Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number includes the project in `#proposals`. A project with no challenges has no chart or score. Evidence files under `results/<challenge-key>.json` must refer to the same pinned evaluator as the challenge.
+Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number includes the project in `#proposals`. A project with no challenges has no chart or score. Each replay under `results/<challenge-key>.json` pins its own candidate revision and evaluator. Keep this revision stable when a new project revision changes an unrelated challenge. Check the candidate and base solution digests against the public commits before linking them.
 
 ## GitHub activity and chart data
 
