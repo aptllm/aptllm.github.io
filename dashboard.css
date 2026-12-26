@@ -883,3 +883,8 @@ footer {
 .projectEntry .projectLinks { margin-top: auto; }
 .allChallenges { font-size: 14px; color: #03664f; margin-bottom: 14px; }
 .projectDirectoryGrid[data-detail] .projectEntry { max-width: 850px; width: 100%; }
+
+.ciResults { margin-top: 1rem; border-top: 1px solid currentColor; padding-top: .8rem; overflow-wrap: anywhere; }
+.ciResults summary, .ciResults li { margin-top: .5rem; font-size: .9rem; }
+.ciResults summary { cursor: pointer; }
+.ciResults ol { max-height: 16rem; overflow: auto; font-variant-numeric: tabular-nums; }

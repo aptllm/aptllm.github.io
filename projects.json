@@ -177,6 +177,7 @@
     "challenges": [
       {
         "id": "resample",
+        "replayRevision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
         "title": "Reduce heap use during audio resampling",
         "metric": "Requested bytes",
         "direction": "min",
@@ -195,7 +196,7 @@
       {
         "id": "speech",
         "title": "Find speech boundaries in noise",
-        "metric": "Mislabeled samples",
+        "metric": "Mislabeled samples across four synthetic clips",
         "direction": "min",
         "scores": [
           4919,
@@ -254,20 +255,7 @@
     "description": "CPU tokenization throughput",
     "revision": "ba5652e13eff53730f935fdb65be2721487e737a",
     "draft": 53,
-    "challenges": [
-      {
-        "id": "tokenize",
-        "title": "Tune CPU tokenization parallelism",
-        "metric": "Median speedup",
-        "direction": "max",
-        "topics": [
-          "Tokenization",
-          "Parallelism",
-          "Machine learning",
-          "Rust"
-        ]
-      }
-    ],
+    "challenges": [],
     "topics": [
       "Machine learning",
       "Parallelism",
