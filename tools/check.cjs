@@ -24,7 +24,8 @@ const entries = () => all(".projectEntry:not([hidden])");
 go("#projects");
 assert.equal(entries().length, projects.length);
 go("#proposals");
-assert.equal(entries().length, projects.filter((p) => p.draft !== null).length);
+assert.equal(entries().length, projects.length);
+assert.equal(all('a[href="#proposals"]').length, 0);
 assert.equal(
   all('#start a[href*="/pull/"],#explore a[href*="/pull/"]').length,
   0,
@@ -42,6 +43,7 @@ for (const project of projects) {
     card.querySelector('a[href*="/pull/"]')?.href,
     project.draft ? base + "/pull/" + project.draft : undefined,
   );
+  assert(card.querySelector('a[href="' + base + '/pulls"]'));
   const links = Array.from(card.querySelectorAll("li a"));
   assert.equal(links.length, project.challenges.length);
   for (const link of links) {
@@ -51,7 +53,7 @@ for (const project of projects) {
     assert.equal(one("#progress h2").textContent, c.title);
     assert.equal(
       one("#progress .row > a").href,
-      base + "/tree/" + project.revision + "/challenges/" + c.id,
+      base + "/tree/" + (c.replayRevision ?? project.revision) + "/challenges/" + c.id,
     );
     assert.deepEqual(
       all(".challenge.selected .tags a").map((el) => el.textContent),
@@ -108,4 +110,26 @@ async function checkActivity() {
   assert.equal(panel.querySelector(".plot")?.outerHTML, plot);
   console.log("Verified public activity isolation and request caching.");
 }
-checkActivity().catch(error => { console.error(error); process.exitCode = 1; });
+async function checkResults() {
+  const panel = one("#progress");
+  const {repository, challenge} = panel.dataset;
+  const row = {repository, challenge, revision:"a".repeat(40), benchmark:"b".repeat(64),
+    source:"repository-reported", direction:"min", run:"12", outcome:"measured"};
+  let rows = [4, 2, 2, 6].map((score,i) => ({...row,score,attempt:String(i+1)}));
+  rows.push({...row,attempt:"5",score:null,outcome:"outside-limits"},
+    {...rows[0],benchmark:"c".repeat(64)}, {...rows[0],challenge:"private-control"});
+  w.fetch = async (url, options) => {
+    assert.equal(options.credentials,"omit");
+    assert.equal(options.cache,"no-store");
+    return {ok:true,json:async () => rows};
+  };
+  await w.showResults(panel);
+  assert.equal(all(".ciResults details").length, 2);
+  assert.equal(all(".ciResults li").length, 6);
+  assert.match(one(".ciResults").textContent,/Tied 2.*Regressed 6 · Best shown 2.*Outside limits/);
+  rows = [];
+  await w.showResults(panel);
+  assert.equal(one(".ciResults"),null);
+  console.log("Verified attempt history, benchmark isolation and withdrawal.");
+}
+checkActivity().then(checkResults).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });

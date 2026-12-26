@@ -37,12 +37,11 @@ start.querySelectorAll("a").forEach((a) => a.remove());
 for (const node of [...start.childNodes])
   if (node.nodeType === 3) node.remove();
 addLink(start, "#projects", "Browse projects →");
-start.append(" · ");
-addLink(start, "#proposals", "Review proposals →");
+
 dashboard.querySelector(".freeHint").textContent =
   "Start contributing for free →";
 dashboard.querySelector(".disclosure").textContent =
-  "Charts show reviewed measurements on pinned revisions. GitHub activity updates separately. Scores include baselines. Confirmation is reported separately. Drafts are awaiting review.";
+  "Charts show reviewed measurements on pinned revisions. GitHub activity updates separately. Scores include baselines. Confirmation is reported separately. Each project reviews contributions on GitHub.";
 dashboard.querySelector("#activity h2").textContent = "Experiment results";
 dashboard.querySelector("#activity a[aria-label]")?.remove();
 dashboard
@@ -89,7 +88,9 @@ function routes(el) {
   for (const a of all(el, 'a[href^="/"]')) {
     const url = new URL(a.getAttribute("href"), "https://aptllm.com");
     const get = (k) => url.searchParams.get(k);
-    if (url.pathname === "/configure")
+    if (url.pathname.startsWith("/orgs/") || url.pathname.startsWith("/projects/"))
+      a.href = "https://app.aptllm.com" + url.pathname;
+    else if (url.pathname === "/configure")
       a.href = "https://github.com/aptllm/aptllm-cli#measure-a-change";
     else if (get("chart")) {
       assert(byId.has(get("chart")));
@@ -132,7 +133,7 @@ for (const [i, item] of items.entries()) {
   assert.ok(project);
   addLink(
     join,
-    "https://github.com/" + project.repository + "/tree/" + project.revision,
+    item.href,
     "Browse source ↗",
   );
   const file = "results/" + item.id + ".json";
@@ -142,6 +143,7 @@ for (const [i, item] of items.entries()) {
     assert.match(revision, /^[a-f0-9]{40}$/);
     assert.equal(evidence.evaluator, "https://github.com/" + project.repository +
       "/tree/" + revision + "/challenges/" + evidence.challenge);
+    assert.equal(evidence.evaluator, item.href);
     assert.equal(evidence.project, project.repository);
     assert.equal(evidence.challenge, item.href.split("/").pop());
     assert.equal(evidence.direction, item.direction);
@@ -193,8 +195,10 @@ for (const [i, item] of items.entries()) {
     addLink(note, "/" + file, "View evidence ↗");
     panel.querySelector("p").after(note);
   }
+  addLink(join, "https://app.aptllm.com/projects/" + project.repository, "Project page ↗");
   panel.append(join);
   panel.dataset.repository = project.repository;
+  panel.dataset.challenge = item.href.split("/").pop();
   const activity = d.createElement("small");
   activity.className = "repoActivity";
   addLink(activity, "https://github.com/" + project.repository + "/pulls", "Review pull requests ↗");

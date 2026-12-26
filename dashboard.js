@@ -31,6 +31,96 @@ const counts = all(".counts strong");
 function matches(el, q) {
   return el.textContent.toLowerCase().includes(q);
 }
+// Revalidate revocable CI measurements separately from reviewed local replays.
+let pendingResults;
+async function showResults(panel) {
+  pendingResults?.abort();
+  panel.querySelector(".ciResults")?.remove();
+  const { repository, challenge } = panel.dataset;
+  if (!window.fetch || !repository || !challenge) return;
+  const controller = new AbortController();
+  pendingResults = controller;
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch("https://app.aptllm.com/public/results?repository=" +
+      encodeURIComponent(repository), {
+      credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+      redirect: "error", signal: controller.signal,
+    });
+    if (!response.ok) return;
+    const rows = await response.json();
+    if (!Array.isArray(rows) || controller.signal.aborted || !panel.isConnected) return;
+    const groups = new Map();
+    for (const row of rows) {
+      if (row?.repository !== repository || row.challenge !== challenge ||
+          row.source !== "repository-reported" || !["min", "max"].includes(row.direction) ||
+          !/^[a-f0-9]{64}$/.test(row.benchmark) || !/^[a-f0-9]{40}$/.test(row.revision) ||
+          ![row.run, row.attempt].every(id => /^[1-9][0-9]*$/.test(id)) ||
+          !(row.outcome === "outside-limits" && row.score === null ||
+            row.outcome === "measured" && Number.isFinite(row.score))) continue;
+      const key = row.benchmark + "/" + row.direction;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    if (!groups.size) return;
+    const section = document.createElement("section");
+    section.className = "ciResults";
+    const title = document.createElement("strong");
+    title.textContent = "Repository reports";
+    section.append(title);
+    for (const group of groups.values()) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      const first = group[0];
+      const lower = first.direction === "min";
+      summary.textContent = "Benchmark " + first.benchmark.slice(0, 12) + " · " +
+        (lower ? "lower" : "higher") + " is better · " + group.length +
+        (group.length === 1 ? " attempt" : " attempts");
+      summary.title = first.benchmark;
+      details.append(summary);
+      const list = document.createElement("ol");
+      let best;
+      for (const row of group) {
+        const entry = document.createElement("li");
+        const run = document.createElement("a");
+        run.href = "https://github.com/" + repository + "/actions/runs/" +
+          row.run + "/attempts/" + row.attempt;
+        run.textContent = row.revision.slice(0, 8) + " · Attempt " + row.attempt;
+        entry.append(run);
+        if (row.score === null) entry.append(" · Outside limits");
+        else {
+          const gain = best === undefined || (lower ? row.score < best : row.score > best);
+          const label = best === undefined ? "First shown" : gain ? "Improved" :
+            row.score === best ? "Tied" : "Regressed";
+          if (gain) best = row.score;
+          entry.append(" · " + label + " " + row.score + " · Best shown " + best);
+        }
+        list.append(entry);
+      }
+      details.append(list);
+      section.append(details);
+    }
+    panel.append(section);
+  } catch {
+    // Keep the local chart and source links usable during an outage.
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function clearResults() {
+  pendingResults?.abort();
+  one("#progress .ciResults")?.remove();
+}
+function refreshResults() {
+  const panel = one("#progress");
+  if (document.hidden || !panel || !panel.getClientRects().length) clearResults();
+  else showResults(panel);
+}
+window.addEventListener("pagehide", clearResults);
+window.addEventListener("pageshow", event => { if (event.persisted) refreshResults(); });
+document.addEventListener("visibilitychange", refreshResults);
+setInterval(refreshResults, 60000);
+
 // Only query the reviewed repository attached to the selected public chart.
 // A merge provides activity, never a measurement.
 const activityCache = new Map();
@@ -78,10 +168,11 @@ async function showActivity(panel) {
 }
 function update() {
   const [path, query] = location.hash.slice(1).split("?");
-  const [view, key] = path.split("/");
+  const [route, key] = path.split("/");
+  const view = route === "proposals" ? "projects" : route;
   const browse = view === "explore";
-  const directory = view === "projects" || view === "proposals";
-  const proposals = view === "proposals";
+  const directory = view === "projects";
+  if (directory || browse) clearResults();
   one("#dashboard").hidden = browse || directory;
   one("#explore").hidden = !browse;
   one("#projectDirectory").hidden = !directory;
@@ -106,12 +197,6 @@ function update() {
     page
       .querySelector(".projectDirectoryGrid")
       .toggleAttribute("data-detail", !!repo);
-    page.querySelector("h1").textContent = proposals
-      ? "Benchmark proposals"
-      : "Explore projects";
-    page.querySelector(".hint").textContent = proposals
-      ? "Review proposed benchmarks on GitHub. A draft can have local results before it is merged."
-      : "Browse public repositories, inspect pinned revisions and follow the results of each challenge.";
     for (const a of all("#projectDirectory .directoryTabs a"))
       a.setAttribute(
         "aria-current",
@@ -121,7 +206,6 @@ function update() {
       a.href = "#" + view + "?topic=" + encodeURIComponent(a.dataset.topic);
     const visible = repositories.filter((el) => {
       const ok =
-        (!proposals || el.dataset.draft) &&
         (!repo || repo === el.dataset.repo) &&
         (!topic ||
           [...el.querySelectorAll("[data-topic]")].some(
@@ -132,7 +216,7 @@ function update() {
       return ok;
     });
     page.querySelector(".directorySummary h2").textContent =
-      (topic || (proposals ? "Proposals" : "Projects")) +
+      (topic || "Projects") +
       " · " +
       visible.length;
     const clear = page.querySelector(".directorySummary a");
@@ -247,6 +331,7 @@ function update() {
   const panel = template.content.firstElementChild.cloneNode(true);
   one("#progress").replaceWith(panel);
   showActivity(panel);
+  if (!browse) showResults(panel);
   const points = all("#progress [data-label]");
   const readout = one("#progress [data-readout]");
   points.forEach((node, i) => {

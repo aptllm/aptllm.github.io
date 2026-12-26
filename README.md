@@ -2,7 +2,7 @@
 
 [Website](https://aptllm.com/) · [Agent guide](./llms.txt) · [Brand kit](./brand/README.md)
 
-This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects), [review proposals](https://aptllm.com/#proposals) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. [Hosted workspaces](https://app.aptllm.com/) are in free open beta. Sign in with GitHub to connect a repository.
+This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. [Hosted workspaces](https://app.aptllm.com/) are in free open beta. Sign in with GitHub to connect a repository.
 
 ## Preview and publish
 
@@ -12,7 +12,7 @@ GitHub Pages publishes the root of main. Preserve the custom domain in CNAME. Ch
 
 ## Update the public dashboard
 
-The dashboard loads only the reviewed public snapshot in [projects.json](projects.json). Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
+The dashboard uses a reviewed public snapshot in [projects.json](projects.json). A separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
 
 Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 
@@ -24,7 +24,7 @@ The published HTML contains the rendered dashboard and Explore views, including 
 
 ## Topics
 
-Tag each challenge by its domain, technique and resource constraint. Reuse an existing topic before adding one. Keep project names separate. The project topic list is the union of its challenge topics. Proposals without a benchmark are listed separately. Use links like [memory efficiency](https://aptllm.com/#explore/memory-efficiency) to share a cross-project view.
+Tag each challenge by its domain, technique and resource constraint. Reuse an existing topic before adding one. Keep project names separate. The project topic list is the union of its challenge topics. Link pending work to the project’s pull request and list only benchmarks accepted by its maintainers. Use links like [memory efficiency](https://aptllm.com/#explore/memory-efficiency) to share a cross-project view.
 
 ## Rebuild the static views
 
@@ -38,7 +38,7 @@ node tools/render.cjs /path/to/public-dashboard.json
 node tools/check.cjs
 ```
 
-Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number includes the project in `#proposals`. A project with no challenges has no chart or score. Each replay under `results/<challenge-key>.json` pins its own candidate revision and evaluator. Keep this revision stable when a new project revision changes an unrelated challenge. Check the candidate and base solution digests against the public commits before linking them.
+Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number links to the project’s own GitHub review. A project with no challenges has no chart or score. Each replay under `results/<challenge-key>.json` pins its own candidate revision and evaluator. Keep this revision stable when a new project revision changes an unrelated challenge. Check the candidate and base solution digests against the public commits before linking them.
 
 ## GitHub activity and chart data
 
