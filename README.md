@@ -17,3 +17,7 @@ The dashboard loads only the reviewed public snapshot in [projects.json](project
 Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 
 Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by outcome, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision.
+
+## Dashboard rendering
+
+The published HTML contains the rendered dashboard and Explore views, including chart templates for each benchmark. Refresh these views and projects.json together from the same approved snapshot. The page uses no live workspace credentials. Open a chart via #chart/epichord-resample, then try #explore and select another project. Check the pinned source, status, evidence and feedback links before publishing.
