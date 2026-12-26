@@ -38,16 +38,26 @@ function update() {
     c.hidden = entries[i].hidden = !ok;
     return ok;
   });
+  for (const event of all("#activity .event")) {
+    event.hidden = !visible.some(c => event.hash === "#chart/" + c.dataset.id);
+  }
+  const activity = one("#activity");
+  activity.hidden = !one("#activity .event:not([hidden])");
+  one(".panels").style.gridTemplateColumns = activity.hidden ? "100%" : "";
   const active = visible.includes(picked)
     ? picked
     : visible.find((c) => c.dataset.id === "aptllm-runner-rust-refinement") ||
       visible[0];
   const sorted = entries.slice();
-  if (hash.endsWith("?attempts"))
+  const byAttempts = hash.endsWith("?attempts");
+  all(".directoryTitle a").forEach((a) => {
+    a.hash = "#explore/" + encodeURIComponent(group) + (a.hash.endsWith("?attempts") ? "?attempts" : "");
+  });
+  if (byAttempts)
     sorted.sort(
       (a, b) =>
-        b.querySelectorAll("circle").length -
-        a.querySelectorAll("circle").length,
+        b.querySelectorAll(".spark circle").length -
+        a.querySelectorAll(".spark circle").length,
     );
   one(".catalog").append(...sorted);
   one(".directoryTitle h2").textContent =
@@ -74,7 +84,7 @@ function update() {
   counts[0].textContent = new Set(visible.map(topic)).size;
   counts[1].textContent = visible.length;
   counts[2].textContent = visible.reduce(
-    (sum, c) => sum + c.querySelectorAll("circle").length,
+    (sum, c) => sum + c.querySelectorAll(".spark circle").length,
     0,
   );
   counts[3].textContent = visible.filter((c) =>
@@ -83,6 +93,7 @@ function update() {
   if (!active || browse) return;
   for (const c of cards) {
     c.classList.toggle("selected", c === active);
+    c.querySelector(".chartLink").setAttribute("aria-label", "Show chart for " + text(c.querySelector(".projectName")));
     c.querySelector(".chartLink").setAttribute(
       "aria-current",
       String(c === active),

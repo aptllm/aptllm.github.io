@@ -586,7 +586,7 @@ header nav a:hover {
   font-size: 17px;
   margin: 16px 0 8px;
 }
-.directory [aria-current],
+.directory [aria-current="page"],
 .directory aside nav a:hover {
   background: #ddf2eb;
   color: #06644f;
@@ -687,7 +687,7 @@ header nav a:hover {
     border: 1px solid #dce4ed;
     padding: 6px 9px;
   }
-  .directory aside nav [aria-current] {
+  .directory aside nav [aria-current="page"] {
     background: #ddf2eb;
   }
 }
