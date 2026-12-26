@@ -888,3 +888,9 @@ footer {
 .ciResults summary, .ciResults li { margin-top: .5rem; font-size: .9rem; }
 .ciResults summary { cursor: pointer; }
 .ciResults ol { max-height: 16rem; overflow: auto; font-variant-numeric: tabular-nums; }
+.livePublications { margin: 1rem 0; overflow-wrap: anywhere; }
+.livePublications h2 { margin: 0; font-size: 1.2rem; }
+.livePublications ul { max-height: 18rem; overflow: auto; margin: .6rem 0 0; padding: 0; list-style: none; }
+.livePublications li { padding: .6rem 0; border-top: 1px solid #e3e9ef; }
+.livePublications a { color: #145ba4; font-weight: 600; }
+.projectEntry [data-live-entry] { margin: .8rem 0; }

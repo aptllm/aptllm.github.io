@@ -5,7 +5,7 @@ const cards = all(".challenge");
 const entries = new Map(
   all(".catalog article").map((el) => [el.dataset.id, el]),
 );
-const repositories = all(".projectEntry");
+let repositories = all(".projectEntry");
 const text = (el) => el.textContent.trim();
 const decode = (value) => {
   try {
@@ -168,6 +168,151 @@ async function showActivity(panel) {
     box.append(" · ", link);
   }
 }
+// Revocable publications stay in memory. Never copy them into the reviewed snapshot.
+const liveSections = [one("#challenges"), one(".catalog")].map(anchor => {
+  const section = document.createElement("section");
+  section.className = "box livePublications";
+  section.hidden = true;
+  anchor.before(section);
+  return section;
+});
+let directoryRequest;
+let liveRows = [];
+let lastDirectory = "";
+function liveLink(label, href) {
+  const a = document.createElement("a");
+  a.textContent = label;
+  a.href = href;
+  return a;
+}
+function liveItem(row, includeRepo) {
+  const li = document.createElement("li");
+  const repo = row.repository;
+  if (includeRepo) li.append(liveLink(repo, "#projects/" + encodeURIComponent(repo)), " · ");
+  if (row.slug) {
+    li.append(liveLink(row.title, "https://app.aptllm.com/projects/" + row.slug),
+      " · Open challenge");
+  } else {
+    const run = "https://github.com/" + repo + "/actions/runs/" + row.run + "/attempts/" + row.attempt;
+    const score = row.score === null ? "Outside limits" :
+      row.score + (row.direction === "min" ? " · Lower wins" : " · Higher wins");
+    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo),
+      " · Reported " + score + " · ", liveLink(row.revision.slice(0, 8), run));
+  }
+  return li;
+}
+function filterLive(index, q, group) {
+  const section = liveSections[index];
+  const visible = liveRows.filter(row => !group &&
+    [row.repository, row.challenge, row.title || ""].some(s => s.toLowerCase().includes(q)));
+  section.hidden = !visible.length;
+  section.replaceChildren();
+  if (!visible.length) return false;
+  const title = document.createElement("h2");
+  title.textContent = "Shared by projects";
+  const list = document.createElement("ul");
+  for (const row of visible) list.append(liveItem(row, true));
+  section.append(title, list);
+  return true;
+}
+function applyDirectory(rows) {
+  const signature = JSON.stringify(rows);
+  if (signature === lastDirectory) return;
+  lastDirectory = signature;
+  liveRows = rows;
+  for (const el of all("[data-live-entry]")) el.remove();
+  for (const section of liveSections) {
+    section.replaceChildren();
+    section.hidden = true;
+  }
+  const grid = one(".projectDirectoryGrid");
+  const byRepo = new Map(all(".projectEntry").map(el => [el.dataset.repo.toLowerCase(), el]));
+  const lists = new Map();
+  for (const row of rows) {
+    const repo = row.repository;
+    const key = repo.toLowerCase();
+    let card = byRepo.get(key);
+    if (!card) {
+      card = document.createElement("article");
+      card.className = "box projectEntry";
+      card.dataset.repo = repo;
+      card.dataset.liveEntry = "";
+      const title = document.createElement("h2");
+      title.append(liveLink(repo.split("/")[1], "#projects/" + encodeURIComponent(repo)));
+      const owner = repo.split("/")[0];
+      const links = document.createElement("div");
+      links.className = "projectLinks";
+      links.append(liveLink("View project", "#projects/" + encodeURIComponent(repo)),
+        liveLink("GitHub", "https://github.com/" + repo),
+        liveLink("Pull requests", "https://github.com/" + repo + "/pulls"));
+      card.append(title, liveLink(owner, "#orgs/" + owner), links);
+      grid.append(card);
+      byRepo.set(key, card);
+    }
+    if (!lists.has(key)) {
+      const section = document.createElement("div");
+      section.dataset.liveEntry = "";
+      const list = document.createElement("ul");
+      section.append("Shared by project", list);
+      card.querySelector(".projectLinks").before(section);
+      lists.set(key, list);
+    }
+    lists.get(key).append(liveItem(row, false));
+  }
+  repositories = all(".projectEntry");
+  if (!one("#projectDirectory").hidden) update();
+  else if (!document.hidden) {
+    const browse = !one("#explore").hidden;
+    const input = one((browse ? "#explore" : ".filters") + " input[type=search]");
+    const group = browse ? location.hash.split("?")[0].split("/")[1] : one(".filters select").value;
+    filterLive(Number(browse), input.value.trim().toLowerCase(), group);
+  }
+}
+function clearDirectory() {
+  directoryRequest?.abort();
+  applyDirectory([]);
+}
+async function refreshDirectory() {
+  directoryRequest?.abort();
+  if (document.hidden || !window.fetch) return clearDirectory();
+  const controller = new AbortController();
+  directoryRequest = controller;
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch("https://app.aptllm.com/public/directory", {
+      credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+      redirect: "error", signal: controller.signal,
+    });
+    if (!response.ok) throw Error("Directory unavailable");
+    const { challenges, reports } = await response.json();
+    if (directoryRequest !== controller) return;
+    if (controller.signal.aborted || !Array.isArray(challenges) || !Array.isArray(reports) ||
+        challenges.length > 1000 || reports.length > 1000) throw Error("Invalid directory");
+    const valid = row => typeof row?.repository === "string" &&
+      /^[a-zA-Z0-9-]{1,39}\/[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,99}$/.test(row.repository) &&
+      typeof row.challenge === "string" && /^[a-z0-9][a-z0-9-]{0,47}$/.test(row.challenge) &&
+      typeof row.revision === "string" && /^[a-f0-9]{40}$/.test(row.revision);
+    applyDirectory([
+      ...challenges.filter(r => valid(r) && typeof r.title === "string" && r.title.length <= 140 &&
+        typeof r.slug === "string" && /^gh-[1-9][0-9]*-[a-z0-9-]+$/.test(r.slug) &&
+        r.slug.endsWith("-" + r.challenge)),
+      ...reports.filter(r => valid(r) && !r.slug && !r.title && r.source === "repository-reported" &&
+        ["min","max"].includes(r.direction) && /^[a-f0-9]{64}$/.test(r.benchmark) &&
+        [r.run,r.attempt].every(id => typeof id === "string" && /^[1-9][0-9]*$/.test(id)) &&
+        (r.outcome === "measured" && Number.isFinite(r.score) ||
+          r.outcome === "outside-limits" && r.score === null)).reverse(),
+    ]);
+  } catch {
+    if (directoryRequest === controller) applyDirectory([]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+window.addEventListener("pagehide", clearDirectory);
+window.addEventListener("pageshow", e => { if (e.persisted) refreshDirectory(); });
+document.addEventListener("visibilitychange", refreshDirectory);
+setInterval(refreshDirectory, 60000);
+
 function update() {
   const [path, query] = location.hash.slice(1).split("?");
   const [route, key] = path.split("/");
@@ -237,6 +382,7 @@ function update() {
   const title = [...one(".filters select").options].find(
     (o) => o.value === group,
   )?.textContent;
+  const shared = filterLive(Number(browse), q, group);
   const visible = cards.filter((c) => {
     const entry = entries.get(c.dataset.id);
     const ok =
@@ -289,7 +435,7 @@ function update() {
     );
   }
   const hint = one("#explore .hint");
-  hint.textContent = visible.length
+  hint.textContent = shared && !visible.length ? "No reviewed charts match." : visible.length
     ? "Select a challenge for scores and contribution instructions."
     : "No matching challenges. ";
   emptyDashboard.textContent = "No matching challenges. ";
@@ -308,7 +454,7 @@ function update() {
     }
   }
   emptyDashboard.hidden =
-    !!visible.length && !emptyDashboard.querySelector("a");
+    (shared || !!visible.length) && !emptyDashboard.querySelector("a");
   one(".panels").hidden = !visible.length;
   one("#challenges h2").textContent = "Challenges · " + visible.length;
   counts[0].textContent = n;
@@ -383,3 +529,4 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+refreshDirectory();
