@@ -201,10 +201,21 @@ function liveItem(row, includeRepo) {
   }
   return li;
 }
+// Borrow filter labels only from a reviewed chart for this exact challenge.
+// The chart and the revocable report keep distinct measurement histories.
+const chartLabels = new Map(cards.map(card => {
+  const panel = document.getElementById("panel-" + card.dataset.id).content.firstElementChild;
+  const {repository, challenge} = panel.dataset;
+  return [repository.toLowerCase() + "/" + challenge, card.dataset];
+}));
 function filterLive(index, q, group) {
   const section = liveSections[index];
-  const visible = liveRows.filter(row => !group &&
-    [row.repository, row.challenge, row.title || ""].some(s => s.toLowerCase().includes(q)));
+  const visible = liveRows.filter(row => {
+    const labels = chartLabels.get(row.repository.toLowerCase() + "/" + row.challenge);
+    if (group && group !== labels?.project && !labels?.topics.split(" ").includes(group)) return false;
+    return [row.repository, row.challenge, row.title, labels?.project, labels?.topics.replaceAll("-", " ")]
+      .some(s => s?.toLowerCase().includes(q));
+  });
   section.hidden = !visible.length;
   section.replaceChildren();
   if (!visible.length) return false;
@@ -260,13 +271,9 @@ function applyDirectory(rows) {
     lists.get(key).append(liveItem(row, false));
   }
   repositories = all(".projectEntry");
-  if (!one("#projectDirectory").hidden) update();
-  else if (!document.hidden) {
-    const browse = !one("#explore").hidden;
-    const input = one((browse ? "#explore" : ".filters") + " input[type=search]");
-    const group = browse ? location.hash.split("?")[0].split("/")[1] : one(".filters select").value;
-    filterLive(Number(browse), input.value.trim().toLowerCase(), group);
-  }
+  // Refresh search hints and empty states without resetting the selected
+  // chart, keyboard focus or the independent history request.
+  update(false);
 }
 function clearDirectory() {
   directoryRequest?.abort();
@@ -313,7 +320,7 @@ window.addEventListener("pageshow", e => { if (e.persisted) refreshDirectory(); 
 document.addEventListener("visibilitychange", refreshDirectory);
 setInterval(refreshDirectory, 60000);
 
-function update() {
+function update(renderChart = true) {
   const [path, query] = location.hash.slice(1).split("?");
   const [route, key] = path.split("/");
   const view = route === "proposals" ? "projects" : route;
@@ -466,7 +473,7 @@ function update() {
   counts[3].textContent = visible.filter(
     (c) => c.dataset.improved === "true",
   ).length;
-  if (!active || browse) return;
+  if (!active || browse || !renderChart) return;
   for (const c of cards) {
     c.classList.toggle("selected", c === active);
     c.querySelector(".chartLink").setAttribute(
@@ -513,7 +520,10 @@ for (const form of all(".discover form,.filters form")) {
   form.oninput = update;
 }
 function route() {
-  for (const input of all(".discover input[type=search]")) input.value = "";
+  // Preserve a search when sorting or changing topics within Explore.
+  if (!location.hash.startsWith("#explore") || one("#explore").hidden)
+    one("#explore input[type=search]").value = "";
+  one("#projectDirectory input[type=search]").value = "";
   if (location.hash === "#dashboard") {
     one(".filters select").value = "";
     one(".filters input[type=search]").value = "";
