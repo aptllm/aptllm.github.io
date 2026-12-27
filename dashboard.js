@@ -32,26 +32,85 @@ const counts = all(".counts strong");
 function matches(el, q) {
   return el.textContent.toLowerCase().includes(q);
 }
+// Each public feed has its own allowance. Never mix repositories in a response
+// cache or retry a request after its view has been replaced.
+const retryAt = new Map();
+function retryLabel(feed) {
+  const until = retryAt.get(feed);
+  return until > Date.now() + 6000
+    ? "Retry after " + new Date(until).toLocaleTimeString()
+    : "Retry";
+}
+function waitForFeed(feed, ms, signal) {
+  const message = document.createElement("p");
+  message.className = "feedWait";
+  message.setAttribute("role", "status");
+  if (feed === "directory") {
+    refreshButton.after(message);
+    message.textContent = "Shared results are busy. Checking again shortly.";
+  } else {
+    one("#progress").append(message);
+    message.textContent = "Repository reports are busy. Checking again shortly.";
+  }
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    function stop() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener("abort", stop, { once: true });
+  }).finally(() => message.remove());
+}
+async function sharedJSON(feed, controller, query = "") {
+  const { signal } = controller;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted();
+    const wait = (retryAt.get(feed) || 0) - Date.now();
+    if (wait > 6000) throw Error("Busy");
+    if (wait > 0) await waitForFeed(feed, wait, signal);
+    signal.throwIfAborted();
+    if (document.hidden) throw Error("Inactive view");
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch("https://app.aptllm.com/public/" + feed + query, {
+        credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
+        redirect: "error", signal,
+      });
+      if (response.ok) return await response.json();
+      if (response.status !== 429) throw Error("Unavailable");
+      // A cross-origin response may expose the wait only in its JSON body.
+      const header = response.headers?.get("Retry-After");
+      const seconds = header ? Number(header) : (await response.json())?.retryAfterSeconds;
+      signal.throwIfAborted();
+      if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > 3600)
+        throw Error("Unknown retry time");
+      // Stagger readers sharing an address. Only retry short waits automatically.
+      const spread = seconds <= 5 ? Math.min(4, 6 - seconds) : 0;
+      retryAt.set(feed, Date.now() + seconds * 1000 + Math.floor(Math.random() * spread * 1000));
+      if (feed === "directory") applyDirectory([]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw Error("Busy");
+}
+
 // Revalidate revocable CI measurements separately from reviewed local replays.
 let pendingResults;
 async function showResults(panel) {
-  pendingResults?.abort();
-  panel.querySelector(".ciResults")?.remove();
+  clearResults();
   const { repository, challenge } = panel.dataset;
   if (!document.documentElement.hasAttribute("data-public-results") ||
-      !window.fetch || !repository || !challenge) return;
+      !window.fetch || !repository || !challenge || document.hidden || !panel.isConnected) return;
   const controller = new AbortController();
   pendingResults = controller;
-  const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const response = await fetch("https://app.aptllm.com/public/results?repository=" +
-      encodeURIComponent(repository), {
-      credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
-      redirect: "error", signal: controller.signal,
-    });
-    if (!response.ok) return;
-    const rows = await response.json();
-    if (!Array.isArray(rows) || controller.signal.aborted || !panel.isConnected) return;
+    const rows = await sharedJSON("results", controller, "?repository=" + encodeURIComponent(repository));
+    if (pendingResults !== controller || !panel.isConnected) return;
+    if (controller.signal.aborted || !Array.isArray(rows)) throw Error("Invalid reports");
     const groups = new Map();
     for (const row of rows) {
       if (row?.repository !== repository || row.challenge !== challenge ||
@@ -104,14 +163,23 @@ async function showResults(panel) {
     }
     panel.append(section);
   } catch {
-    // Keep the local chart and source links usable during an outage.
-  } finally {
-    clearTimeout(timer);
+    if (pendingResults !== controller || document.hidden || !panel.isConnected) return;
+    const notice = document.createElement("p");
+    notice.className = "reportNotice";
+    notice.setAttribute("role", "status");
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = retryLabel("results");
+    retry.setAttribute("aria-label", retry.textContent + " · Repository reports");
+    retry.onclick = () => showResults(panel);
+    notice.append("Repository reports unavailable. ", retry);
+    panel.append(notice);
   }
 }
 function clearResults() {
   pendingResults?.abort();
-  one("#progress .ciResults")?.remove();
+  pendingResults = undefined;
+  one("#progress .ciResults, #progress .reportNotice")?.remove();
 }
 function refreshResults() {
   const panel = one("#progress");
@@ -300,14 +368,8 @@ async function refreshDirectory() {
   const controller = new AbortController();
   directoryRequest = controller;
   nextRefresh = Date.now() + 60000;
-  const timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const response = await fetch("https://app.aptllm.com/public/directory", {
-      credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer",
-      redirect: "error", signal: controller.signal,
-    });
-    if (!response.ok) throw Error("Directory unavailable");
-    const { challenges, reports } = await response.json();
+    const { challenges, reports } = await sharedJSON("directory", controller);
     if (directoryRequest !== controller) return;
     if (controller.signal.aborted || !Array.isArray(challenges) || !Array.isArray(reports) ||
         challenges.length > 1000 || reports.length > 1000) throw Error("Invalid directory");
@@ -335,10 +397,8 @@ async function refreshDirectory() {
   } catch {
     if (directoryRequest === controller) {
       applyDirectory([]);
-      offerRefresh("Shared results unavailable · Retry");
+      offerRefresh("Shared results unavailable · " + retryLabel("directory"));
     }
-  } finally {
-    clearTimeout(timer);
   }
 }
 window.addEventListener("pagehide", clearDirectory);
@@ -533,6 +593,7 @@ function update(renderChart = true) {
   counts[3].textContent = visible.filter(
     (c) => c.dataset.improved === "true",
   ).length;
+  if (!active) clearResults();
   if (!active || browse || !renderChart) return;
   for (const c of cards) {
     c.classList.toggle("selected", c === active);
