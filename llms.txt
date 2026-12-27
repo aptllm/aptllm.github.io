@@ -16,7 +16,9 @@ Use the project’s pinned revision to inspect its contribution instructions and
 - [Epichord resampling run data](https://aptllm.com/results/epichord-resample.json) — three local comparisons of merged revisions.
 - [CompressLLM snapshot diff run data](https://aptllm.com/results/compressllm-diff.json) — three local comparisons of merged revisions.
 
-For each comparison, use a clean checkout at candidateRevision and review both revisions and the evaluator before running the recorded command with CLI 0.4.0.
+Start with the [CLI 0.9.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.9.0) and `aptllm guide`. Run `aptllm check --all` before executing trusted code. Compare a local edit with `aptllm --challenge NAME compare --base HEAD --dry-run`, then measure only within the approved budget. Report changed inputs and secondary regressions even when the overall score improves.
+
+The CompressLLM diff run is historical. For historical replays, check out candidateRevision in a fresh directory and inspect both revisions. Use the environment and CLI version recorded in each evidence file for exact reproduction. Current project branches may use a different challenge or evaluator.
 
 - [Live public directory](https://app.aptllm.com/public/directory) — approved challenges and latest shared repository reports. Recheck before use and discard withdrawn entries.
 - [Reviewed project directory](https://aptllm.com/projects.json) — pinned source revisions, development scores and confirmation pairs. A draft is not a merged project. The first score is the baseline. Subsequent values are development attempts or a single selected candidate.

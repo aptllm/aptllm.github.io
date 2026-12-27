@@ -12,13 +12,13 @@ GitHub Pages publishes the root of main. Preserve the custom domain in CNAME. Ch
 
 ## Update the public dashboard
 
-The dashboard combines a reviewed public snapshot in [projects.json](projects.json) with revocable public entries from `https://app.aptllm.com/public/directory`. The browser checks on load, on return to a visible page and every minute while visible. Published challenges and explicitly shared push results appear in Dashboard, Explore, and the corresponding project and organization directories. Connecting a repository alone does not publish it. Proposals remain in the repository’s pull requests.
+The dashboard combines a reviewed public snapshot in [projects.json](projects.json) with revocable public entries from `https://app.aptllm.com/public/directory`. The browser checks on load and on return to a visible page. After one minute it clears revocable results and refreshes for active readers. Idle tabs offer a refresh control. Local preview uses the static snapshot when the live feed rejects the preview origin. Published challenges and explicitly shared push results appear in Dashboard, Explore, and the corresponding project and organization directories. Connecting a repository alone does not publish it. Proposals remain in the repository’s pull requests.
 
 The directory request omits credentials and bypasses caches. A failed refresh clears live entries and retains the reviewed snapshot. Never copy revocable entries into static files. Project and organization links use local directory routes so they work independently of app deployments. Enable the separate chart history feed by adding `data-public-results` to the root HTML element only after verifying anonymous access, CORS and withdrawal on the live app. When enabled, a separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
 
 Scores start with the development baseline. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 
-Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by topic, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision.
+Preview over HTTP. Check Dashboard and Explore, select points with the keyboard, filter by topic, and open a challenge link in a fresh tab. Verify the project source link at its pinned revision. Confirm the local replay uses the recorded base while a new edit compares against HEAD. The read-only agent brief contains public identifiers and instructions only. Copying it does not connect to an agent.
 
 ## Dashboard rendering
 
@@ -44,7 +44,7 @@ Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft nu
 
 ## GitHub activity and chart data
 
-Selecting a chart checks recent pull requests for that public repository through the anonymous GitHub API. If there are no pull requests, the panel links to the latest commit. The browser omits credentials and the referrer, caches responses for five minutes per repository and keeps a direct link if GitHub is unavailable. GitHub receives the visitor’s IP address. No workspace API or private experiment data is involved.
+Selecting “Load recent activity from GitHub” checks recent pull requests for that public repository through the anonymous GitHub API. If there are no pull requests, the panel links to the latest commit. The browser omits credentials and the referrer, caches responses for five minutes per repository and keeps a direct link if GitHub is unavailable. GitHub receives the visitor’s IP address. No workspace API or private experiment data is involved.
 
 A pull request, merge or successful workflow alone cannot supply a score. Chart points still come from the reviewed snapshot. For published paired results, include both revisions, solution digests, fingerprint, environment, exact command and raw paired values. The renderer checks that both means agree with the chart.
 

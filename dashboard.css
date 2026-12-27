@@ -327,6 +327,8 @@ header a:hover,
   font-size: 32px;
 }
 .performance b {
+  white-space: nowrap;
+  display: inline-block;
   background: #15493f;
   color: #78f8c9;
   border-radius: 7px;
@@ -347,7 +349,7 @@ header a:hover,
     sans-serif;
   overflow: visible;
 }
-:focus) circle:last-of-type {
+.plot a:is(:hover, :focus) circle:last-of-type {
   stroke: white;
   stroke-width: 3px;
 }
@@ -894,3 +896,72 @@ footer {
 .livePublications li { padding: .6rem 0; border-top: 1px solid #e3e9ef; }
 .livePublications a { color: #145ba4; font-weight: 600; }
 .projectEntry [data-live-entry] { margin: .8rem 0; }
+
+.overview .purpose {
+  color: #455d70;
+  max-width: 78ch;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.5;
+  margin: 14px 0 26px;
+}
+.overview .heading h1 {
+  text-wrap: balance;
+  font-size: clamp(28px, 3.05vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.overview .heading { gap: 14px 24px; }
+#progress .replaySteps { width: 100%; }
+#progress .performance { font-variant-numeric: tabular-nums; }
+#progress .performance + div p { max-width: 78ch; }
+#progress .join { margin: 0; border-block: 1px solid #ffffff2e; padding-block: 3px; }
+#progress .scoreTable summary, #progress .replaySteps summary {
+  color: #83f6d1;
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 8px;
+}
+#progress .scoreTable table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#progress .scoreTable caption { padding-block: 5px; color: #c3d8ee; }
+#progress .scoreTable th, #progress .scoreTable td {
+  border-top: 1px solid #ffffff2e;
+  padding: 7px 4px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#progress .scoreTable th:first-child { text-align: left; }
+#progress p a { display: inline; }
+#progress .copyLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+#progress .copyLine button {
+  background: #dcfff3;
+  color: #163b35;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+#progress .repoActivity button {
+  color: #b9d8f1;
+  font: inherit;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 5px 0;
+}
+#progress .copyLine button:hover { background: white; }
+.replaySteps small { display: block; margin-top: 8px; color: #c3d8ee; }
+:focus-visible { outline: 3px solid #2264be; outline-offset: 4px; }
+#progress :focus-visible { outline-color: #a2fbd7; }
+.refreshShared { margin: 12px 0 0; font-size: 14px; }
+@media (max-width: 640px) {
+  header a.primary { font-size: 14px; padding: 10px; letter-spacing: 0; }
+  .overview .heading h1 { max-width: 19ch; }
+  .overview .purpose { margin-bottom: 16px; }
+  .overview .shortcuts { width: 100%; }
+  #progress .copyLine { grid-template-columns: minmax(0, 1fr); }
+  .scorePanel .plot text { font-size: 18px; }
+}

@@ -121,7 +121,8 @@ function refreshResults() {
 window.addEventListener("pagehide", clearResults);
 window.addEventListener("pageshow", event => { if (event.persisted) refreshResults(); });
 document.addEventListener("visibilitychange", refreshResults);
-setInterval(refreshResults, 60000);
+if (document.documentElement.hasAttribute("data-public-results"))
+  setInterval(refreshResults, 60000);
 
 // Only query the reviewed repository attached to the selected public chart.
 // A merge provides activity, never a measurement.
@@ -159,6 +160,7 @@ async function showActivity(panel) {
     activityCache.set(repo, entry);
   }
   const rows = await entry.data;
+  if (!rows.length && activityCache.get(repo) === entry) activityCache.delete(repo);
   if (!rows.length || !panel.isConnected) return;
   box.replaceChildren("Recent GitHub activity");
   for (const [path, label] of rows) {
@@ -177,6 +179,15 @@ const liveSections = [one("#challenges"), one(".catalog")].map(anchor => {
   return section;
 });
 let directoryRequest;
+let expiry;
+let activeUntil = 0;
+let nextRefresh = 0;
+const refreshButton = document.createElement("button");
+refreshButton.type = "button";
+refreshButton.className = "quiet refreshShared";
+refreshButton.hidden = true;
+refreshButton.onclick = () => refreshDirectory();
+one("header").after(refreshButton);
 let liveRows = [];
 let lastDirectory = "";
 function liveLink(label, href) {
@@ -196,7 +207,7 @@ function liveItem(row, includeRepo) {
     const run = "https://github.com/" + repo + "/actions/runs/" + row.run + "/attempts/" + row.attempt;
     const score = row.score === null ? "Outside limits" :
       row.score + (row.direction === "min" ? " · Lower wins" : " · Higher wins");
-    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo),
+    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo + "#reports"),
       " · Reported " + score + " · ", liveLink(row.revision.slice(0, 8), run));
   }
   return li;
@@ -276,14 +287,19 @@ function applyDirectory(rows) {
   update(false);
 }
 function clearDirectory() {
+  clearTimeout(expiry);
   directoryRequest?.abort();
+  directoryRequest = undefined;
   applyDirectory([]);
 }
 async function refreshDirectory() {
   directoryRequest?.abort();
   if (document.hidden || !window.fetch) return clearDirectory();
+  clearTimeout(expiry);
+  refreshButton.hidden = true;
   const controller = new AbortController();
   directoryRequest = controller;
+  nextRefresh = Date.now() + 60000;
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
     const response = await fetch("https://app.aptllm.com/public/directory", {
@@ -309,8 +325,18 @@ async function refreshDirectory() {
         (r.outcome === "measured" && Number.isFinite(r.score) ||
           r.outcome === "outside-limits" && r.score === null)).reverse(),
     ]);
+    // Idle tabs discard revocable data instead of polling indefinitely.
+    expiry = setTimeout(() => {
+      if (directoryRequest !== controller) return;
+      clearDirectory();
+      if (!document.hidden && activeUntil >= Date.now()) refreshDirectory();
+      else if (!document.hidden) offerRefresh("Refresh shared results");
+    }, 60000);
   } catch {
-    if (directoryRequest === controller) applyDirectory([]);
+    if (directoryRequest === controller) {
+      applyDirectory([]);
+      offerRefresh("Shared results unavailable · Retry");
+    }
   } finally {
     clearTimeout(timer);
   }
@@ -318,7 +344,39 @@ async function refreshDirectory() {
 window.addEventListener("pagehide", clearDirectory);
 window.addEventListener("pageshow", e => { if (e.persisted) refreshDirectory(); });
 document.addEventListener("visibilitychange", refreshDirectory);
-setInterval(refreshDirectory, 60000);
+function offerRefresh(label) {
+  refreshButton.textContent = label;
+  refreshButton.hidden = false;
+}
+function activeVisitor(event) {
+  if (event.target === refreshButton) return;
+  activeUntil = Date.now() + 45000;
+  if (!document.hidden && !refreshButton.hidden && Date.now() >= nextRefresh)
+    refreshDirectory();
+}
+for (const event of ["keydown", "pointerdown", "scroll"])
+  document.addEventListener(event, activeVisitor, { passive: true });
+
+function enableCopy(panel) {
+  for (const button of panel.querySelectorAll(".copyLine button")) {
+    button.hidden = false;
+    button.onclick = async () => {
+      const code = button.previousElementSibling;
+      const status = button.closest("details").querySelector("[role=status]");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = "Copied " + button.getAttribute("aria-label").slice(5) + ".";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Command selected. Use your device’s copy command.";
+      }
+    };
+  }
+}
 
 function update(renderChart = true) {
   const [path, query] = location.hash.slice(1).split("?");
@@ -403,7 +461,9 @@ function update(renderChart = true) {
     return ok;
   });
   const picked = cards.find((c) => c.dataset.id === chartId());
-  const active = visible.includes(picked) ? picked : visible[0];
+  const featured = one("#dashboard").dataset.featured;
+  const active = visible.includes(picked) ? picked :
+    visible.find(c => c.dataset.id === featured) ?? visible[0];
   for (const event of all("#activity .event"))
     event.hidden = !visible.some(
       (c) => event.hash === "#chart/" + c.dataset.id,
@@ -490,7 +550,20 @@ function update(renderChart = true) {
   const template = document.getElementById("panel-" + active.dataset.id);
   const panel = template.content.firstElementChild.cloneNode(true);
   one("#progress").replaceWith(panel);
-  showActivity(panel);
+  enableCopy(panel);
+  const activityBox = panel.querySelector(".repoActivity");
+  if (activityBox) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Load recent activity from GitHub";
+    button.onclick = async () => {
+      button.disabled = true;
+      await showActivity(panel);
+      button.disabled = false;
+      button.textContent = "GitHub activity unavailable · Retry";
+    };
+    activityBox.append(button);
+  }
   if (!browse) showResults(panel);
   const points = all("#progress [data-label]");
   const readout = one("#progress [data-readout]");
