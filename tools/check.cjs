@@ -3,6 +3,8 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
+assert.match(read("llms.txt"), /releases\/tag\/v0\.10\.0/);
+assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
   runScripts: "outside-only",
@@ -90,6 +92,11 @@ for (const project of projects) {
     assert(prompt.includes(c.replayRevision ?? project.revision));
     assert(prompt.includes("challenges/" + c.id + "/aptllm.json"));
     assert(prompt.includes("Read only"));
+    assert.match(prompt, /production caller/);
+    assert.match(prompt, /failing test/);
+    assert.match(prompt, /shortcut/);
+    assert.match(prompt, /regression guard/);
+    assert.match(one("#progress .replaySteps").textContent, /project.s tests/);
     const localCommand = key => one('#progress [aria-label="Copy ' + key + '"]').previousElementSibling.textContent;
     assert.equal(localCommand("edit comparison"), "aptllm --challenge " + c.id + " compare --base HEAD --repeat 3 --progress");
     assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
