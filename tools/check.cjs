@@ -3,6 +3,8 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
+assert.match(read("llms.txt"), /releases\/tag\/v0\.10\.0/);
+assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
   runScripts: "outside-only",
@@ -13,6 +15,20 @@ const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
+assert.match(one(".purpose").textContent, /developers and coding agents/);
+assert.equal(one(".topicLinks"), null);
+assert.equal(one("meta[name=referrer]").content, "no-referrer");
+assert.match(one('meta[http-equiv="Content-Security-Policy"]').content, /script-src 'self'/);
+assert(all("form").every(f=>f.action==="https://app.aptllm.com/explore"));
+assert.equal(one("#progress").dataset.outcome,"Improved");
+assert.equal(one("#progress").dataset.challenge,"resample");
+assert.equal(one("#progress .performance strong").textContent,"1,238,768");
+assert.match(one("#progress .replaySteps").textContent,/alias rejection/);
+assert.equal(all('#progress a[href$="/pulls"]').length,1);
+assert(one("#progress a[href^='/results/']"));
+assert.equal(one(".challenge.selected").dataset.id, one("#dashboard").dataset.featured);
+assert.equal(one("#progress .copyLine button").hidden, false);
+assert.doesNotMatch(read("dashboard.css"),/^:focus\)/m);
 assert.doesNotMatch(read("llms.txt"), /invite-only/i);
 function go(hash) {
   w.history.replaceState(null, "", hash);
@@ -69,6 +85,23 @@ for (const project of projects) {
       all(".challenge.selected .tags a").map((el) => el.textContent),
       c.topics,
     );
+    const ticks = all("#progress .plot g > text").map(el => el.textContent);
+    assert.equal(new Set(ticks).size, ticks.length);
+    assert.equal(all("#progress .copyLine").length, 5);
+    const prompt = one('#progress [aria-label="Copy agent brief"]').previousElementSibling.textContent;
+    assert(prompt.includes(c.replayRevision ?? project.revision));
+    assert(prompt.includes("challenges/" + c.id + "/aptllm.json"));
+    assert(prompt.includes("Read only"));
+    assert.match(prompt, /production caller/);
+    assert.match(prompt, /failing test/);
+    assert.match(prompt, /shortcut/);
+    assert.match(prompt, /regression guard/);
+    assert.match(one("#progress .replaySteps").textContent, /project.s tests/);
+    const localCommand = key => one('#progress [aria-label="Copy ' + key + '"]').previousElementSibling.textContent;
+    assert.equal(localCommand("edit comparison"), "aptllm --challenge " + c.id + " compare --base HEAD --repeat 3 --progress");
+    assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
+    assert.match(one("#progress .copyLine code").textContent,/git switch --detach [a-f0-9]{40}$/);
+    assert(one("#progress .copyLine code").textContent.endsWith(c.replayRevision ?? project.revision));
     const evidence = one('#progress a[href^="/results/"]');
     if (evidence) {
       const data = JSON.parse(read(evidence.pathname.slice(1)));
@@ -76,7 +109,7 @@ for (const project of projects) {
       assert.equal(data.challenge, c.id);
       if (data.candidatePublished) {
         assert(one('#progress a[href="' + data.evaluator + '"]'));
-        assert.equal(one("#progress .join code").textContent, data.command);
+        assert.equal(localCommand("measurement"), data.command);
         assert.equal(one('#progress a[href*="/compare/"]').href,
           base + "/compare/" + data.baseRevision + "..." + data.candidateRevision);
       }
@@ -103,6 +136,8 @@ async function checkActivity() {
   const repo = panel.dataset.repository;
   const plot = panel.querySelector(".plot")?.outerHTML;
   const requests = [];
+  w.fetch = async () => ({ok:false});
+  await w.showActivity(panel);
   w.fetch = async (url, options) => {
     requests.push([url, options]);
     const pr = { base: {repo: {full_name:repo, private:false}}, number: 12,
@@ -176,6 +211,7 @@ async function checkDirectory() {
   assert.equal(entry.querySelectorAll("li").length, 2);
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/gh-42-find"]'));
   assert(entry.querySelector('a[href$="/actions/runs/123/attempts/2"]'));
+  assert(entry.querySelector('a[href="https://app.aptllm.com/projects/public-owner/search#reports"]'));
   go(entry.querySelector("h2 a").hash);
   assert.equal(entries().length, 1);
   go("#explore");
@@ -220,6 +256,15 @@ async function checkDirectory() {
   assert.equal(all("[data-live-entry]").length, 0);
   data = original;
   await w.refreshDirectory();
+  assert.equal(entries().length, projects.length + 1);
+  let expire;
+  const timeout = w.setTimeout;
+  w.setTimeout = (fn, delay) => delay === 60000 ? (expire = fn) : timeout(fn, delay);
+  await w.refreshDirectory();
+  expire();
+  assert.equal(all("[data-live-entry]").length, 0);
+  assert.equal(one(".refreshShared").hidden, false);
+  await one(".refreshShared").onclick();
   assert.equal(entries().length, projects.length + 1);
   w.fetch = async () => { throw Error("offline"); };
   await w.refreshDirectory();
