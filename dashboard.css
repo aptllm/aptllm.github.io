@@ -944,6 +944,9 @@ footer {
   min-height: 40px;
   padding: 8px 12px;
 }
+#progress .reportNotice, #progress .feedWait { color: #c3d8ee; }
+#progress .reportNotice button { min-height: 40px; }
+#progress .reportNotice button,
 #progress .repoActivity button {
   color: #b9d8f1;
   font: inherit;

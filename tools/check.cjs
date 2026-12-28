@@ -3,7 +3,7 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert.match(read("llms.txt"), /releases\/tag\/v0\.10\.0/);
+assert(read("llms.txt").includes("[CLI 0.10.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.10.1)"));
 assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -156,6 +156,7 @@ async function checkActivity() {
   console.log("Verified public activity isolation and request caching.");
 }
 async function checkResults() {
+  Object.defineProperty(w.document, "hidden", { configurable: true, value: false });
   const panel = one("#progress");
   const {repository, challenge} = panel.dataset;
   const row = {repository, challenge, revision:"a".repeat(40), benchmark:"b".repeat(64),
@@ -184,7 +185,6 @@ async function checkResults() {
   console.log("Verified attempt history, benchmark isolation and withdrawal.");
 }
 async function checkDirectory() {
-  Object.defineProperty(w.document, "hidden", { configurable: true, value: false });
   const offer = { repository: "public-owner/search", slug: "gh-42-find", title: "<b>Find sources</b>",
     challenge: "find", revision: "a".repeat(40) };
   const report = { repository: offer.repository, challenge: "speed", source: "repository-reported",
@@ -272,4 +272,152 @@ async function checkDirectory() {
   assert.equal(all("[data-live-entry]").length, 0);
   console.log("Verified public discovery, search, organization, withdrawal, stale response and outage.");
 }
-checkActivity().then(checkResults).then(checkDirectory).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
+async function checkRecovery() {
+  w.document.documentElement.removeAttribute("data-public-results");
+  const panel = one("#progress");
+  const chart = panel.querySelector(".plot")?.outerHTML;
+  const timeout = w.setTimeout, cancel = w.clearTimeout, now = w.Date.now;
+  let clock = now(), pending = new Map(), sequence = 0;
+  w.Date.now = () => clock;
+  w.setTimeout = (fn, ms) => {
+    const id = ++sequence;
+    pending.set(id, {fn, ms});
+    return id;
+  };
+  w.clearTimeout = id => pending.delete(id);
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const waits = () => [...pending.values()].filter(t => t.ms < 6000);
+  async function advance(seconds) {
+    await flush();
+    assert.equal(waits().length, 1);
+    const wait = waits()[0];
+    assert(wait.ms >= seconds * 1000 && wait.ms < seconds * 1000 + 4000);
+    assert.match(one(".feedWait[role=status]").textContent,/Checking again/);
+    assert.equal(all("[data-live-entry]").length, 0);
+    for (const [id,t] of pending) if (t === wait) pending.delete(id);
+    clock += wait.ms;
+    wait.fn();
+  }
+  const busy = {ok:false,status:429,json:async () => ({retryAfterSeconds:1})};
+  const empty = {ok:true,json:async () => ({challenges:[],reports:[]})};
+  let calls = [];
+  const feed = (...replies) => {
+    calls = [];
+    w.fetch = async (url, options) => {
+      calls.push([url,options]);
+      const answer = replies.shift();
+      if (!answer) throw Error("Unexpected request");
+      return answer;
+    };
+  };
+  try {
+    assert(!w.document.documentElement.hasAttribute("data-public-results"));
+    // A pending retry must never extend the lifetime of a shared row.
+    feed({ok:true,json:async () => ({reports:[], challenges:[{
+      repository: "public-owner/search", challenge: "find", slug: "gh-42-find",
+      title: "Find sources", revision: "a".repeat(40),
+    }]})});
+    await w.refreshDirectory();
+    assert(all("[data-live-entry]").length > 0);
+    feed(busy,empty);
+    const first = w.refreshDirectory();
+    await advance(1);
+    await first;
+    assert.equal(calls.length, 2);
+    assert(one(".refreshShared").hidden);
+    assert.equal(one(".feedWait"), null);
+    for (const [url, opts] of calls) {
+      assert.equal(url, "https://app.aptllm.com/public/directory");
+      assert.equal(opts.credentials,"omit");
+      assert.equal(opts.cache,"no-store");
+      assert.equal(opts.referrerPolicy,"no-referrer");
+      assert.equal(opts.redirect,"error");
+    }
+    await w.showResults(panel);
+    assert.equal(calls.length, 2);
+    feed({...busy,headers:{get:() => "2"}},busy);
+    const limited = w.refreshDirectory();
+    await advance(2);
+    await limited;
+    assert.equal(calls.length,2);
+    assert.equal(waits().length,0);
+    assert.match(one(".refreshShared").textContent,/Retry/);
+    assert.equal(all("[data-live-entry]").length,0);
+    const again = one(".refreshShared").onclick();
+    await flush();
+    assert.equal(calls.length,2);
+    w.clearDirectory();
+    await again;
+    assert.equal(waits().length,0);
+    assert.equal(calls.length,2);
+    clock += 9000;
+    feed(busy, empty);
+    const hidden = w.refreshDirectory();
+    await flush();
+    assert.equal(waits().length, 1);
+    Object.defineProperty(w.document, "hidden", { configurable: true, value: true });
+    w.document.dispatchEvent(new w.Event("visibilitychange"));
+    await hidden;
+    Object.defineProperty(w.document, "hidden", { configurable: true, value: false });
+    assert.equal(waits().length,0);
+    assert.equal(calls.length,1);
+    assert.equal(one(".feedWait"),null);
+    clock += 9000;
+    // Malformed guidance cannot create a retry loop or a fake long wait.
+    for (const value of [0,-1,0.5,true,"1",3601]) {
+      feed({...busy,json:async () => ({retryAfterSeconds:value})});
+      await w.refreshDirectory();
+      assert.equal(calls.length,1);
+      assert.equal(waits().length,0);
+      assert.match(one(".refreshShared").textContent,/Retry$/);
+    }
+    feed({ ...busy, json:async () => ({retryAfterSeconds:60}) });
+    await w.refreshDirectory();
+    await one(".refreshShared").onclick();
+    assert.equal(calls.length,1);
+    assert.equal(waits().length,0);
+    assert.match(one(".refreshShared").textContent,/after/);
+    w.document.documentElement.setAttribute("data-public-results","");
+    feed({ok:false,status:503},{ok:true,json:async () => []});
+    await w.showResults(panel);
+    assert.equal(calls.length,1);
+    assert(calls[0][0].startsWith("https://app.aptllm.com/public/results?repository="));
+    assert.equal(one(".ciResults"),null);
+    assert.match(one("#progress [role=status].reportNotice").textContent,/Repository reports unavailable/);
+    const retry = one(".reportNotice button");
+    assert.match(retry.textContent,/Retry/);
+    await retry.onclick();
+    assert.equal(calls.length,2);
+    assert.equal(one(".reportNotice"),null);
+    assert.equal(one(".ciResults"),null);
+    feed(busy, {ok:true,json:async () => []});
+    const reading = w.showResults(panel);
+    await flush();
+    assert.equal(waits().length,1);
+    w.clearResults();
+    await reading;
+    assert.equal(calls.length,1);
+    assert.equal(waits().length,0);
+    assert.equal(one(".reportNotice"),null);
+    assert.equal(one(".feedWait"),null);
+    clock += 9000;
+    let finish;
+    w.fetch = () => new Promise(done => { finish = done; });
+    const stale = w.showResults(panel);
+    feed({ok:true,json:async () => []});
+    await w.showResults(panel);
+    finish(busy);
+    await stale;
+    assert.equal(waits().length,0);
+    assert.equal(one(".reportNotice"),null);
+    assert.equal(one(".feedWait"),null);
+    assert.equal(panel.querySelector(".plot")?.outerHTML,chart);
+    console.log("Verified bounded retries, independent opt-in, cancellation, history recovery and empty results.");
+  } finally {
+    w.setTimeout = timeout;
+    w.clearTimeout = cancel;
+    w.Date.now = now;
+  }
+}
+
+checkActivity().then(checkResults).then(checkDirectory).then(checkRecovery).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
