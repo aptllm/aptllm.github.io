@@ -968,3 +968,9 @@ footer {
   #progress .copyLine { grid-template-columns: minmax(0, 1fr); }
   .scorePanel .plot text { font-size: 18px; }
 }
+
+.replaySummary {
+  margin-block: .85rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

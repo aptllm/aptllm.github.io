@@ -56,6 +56,8 @@ start.querySelectorAll("a").forEach((a) => a.remove());
 for (const node of [...start.childNodes])
   if (node.nodeType === 3) node.remove();
 addLink(start, "#projects", "Browse projects →");
+start.append(" · ");
+addLink(start, "https://github.com/aptllm/aptllm-cli#publish-from-github", "Publish from GitHub ↗");
 
 dashboard.querySelector(".heading h1").textContent = "Find a challenge. Test a better approach.";
 dashboard.querySelector(".purpose")?.remove();
@@ -202,7 +204,7 @@ for (const [i, item] of items.entries()) {
     return status;
   };
   const edited = d.createElement("p");
-  edited.textContent = "Run the project’s tests before and after editing the declared solution files. Compare your change with the checked-out commit. Unstaged edits count.";
+  edited.textContent = "Run the project’s tests before and after editing the declared solution files. Compare your change with the checked-out commit. Both sides use the working evaluator. Unstaged edits count.";
   const compare = d.createElement("code");
   compare.textContent = "aptllm --challenge " + challenge + " compare --base HEAD --repeat 3 --progress";
   local.append(block("measurement",command), edited, block("edit comparison",compare), notice());
@@ -217,6 +219,13 @@ for (const [i, item] of items.entries()) {
     "For a regression guard, propose how to protect the floor. Otherwise propose one change, a bounded comparison and a stop condition. " +
     "Read only. Do not execute project code, edit files, spend money or publish anything. " +
     "Stop if the revision is unavailable. Wait for approval of the plan and budget.";
+  const replay = panel.querySelector(".replaySummary");
+  assert(replay && replay.textContent.includes(item.outcome));
+  assert(Number.isInteger(item.selectedAttempt) && item.selectedAttempt > 0 &&
+    item.selectedAttempt < item.points.length);
+  brief.textContent += " Recorded verdict: " + item.outcome + ". " +
+    [...replay.querySelectorAll("p")].map(p => p.textContent).join(". ") +
+    ". This is a local replay. Review confirmation and guards before drawing conclusions.";
   agent.className = "replaySteps";
   agent.append(agentLabel, block("agent brief",brief), notice());
   join.append(local,agent);
@@ -315,6 +324,7 @@ for (const [i, item] of items.entries()) {
       const name = d.createElement("th");
       name.scope = "row";
       name.textContent = point.label || String(index + 1);
+      if (index === item.selectedAttempt) name.append(" · Selected");
       row.append(name);
       row.insertCell().textContent = String(point.score);
       row.insertCell().textContent = String(point.best);
