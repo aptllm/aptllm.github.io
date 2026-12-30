@@ -3,7 +3,7 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.10.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.10.1)"));
+assert(read("llms.txt").includes("[CLI 0.11.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.11.0)"));
 assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
