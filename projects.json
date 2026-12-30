@@ -24,7 +24,8 @@
           "Scheduling",
           "Parallelism",
           "Memory efficiency"
-        ]
+        ],
+        "selectedAttempt": 1
       },
       {
         "id": "cache",
@@ -44,7 +45,8 @@
           "Caching",
           "Memory efficiency",
           "Optimization"
-        ]
+        ],
+        "selectedAttempt": 1
       },
       {
         "id": "rust-adaptive",
@@ -74,7 +76,8 @@
           "Optimization",
           "Search",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 11
       },
       {
         "id": "rust-coverage",
@@ -104,7 +107,8 @@
           "Optimization",
           "Search",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 8
       },
       {
         "id": "rust-refinement",
@@ -134,7 +138,8 @@
           "Optimization",
           "Search",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 7
       },
       {
         "id": "search",
@@ -154,7 +159,8 @@
           "Compression",
           "Optimization",
           "Search"
-        ]
+        ],
+        "selectedAttempt": 1
       }
     ],
     "topics": [
@@ -191,7 +197,8 @@
           "Signal processing",
           "Memory efficiency",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 1
       },
       {
         "id": "speech",
@@ -208,7 +215,8 @@
           "Speech detection",
           "Signal processing",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 1
       }
     ],
     "topics": [
@@ -240,7 +248,8 @@
           "Compression",
           "Memory efficiency",
           "Rust"
-        ]
+        ],
+        "selectedAttempt": 1
       }
     ],
     "topics": [

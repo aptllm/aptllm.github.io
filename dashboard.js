@@ -146,13 +146,13 @@ async function showResults(panel) {
         const run = document.createElement("a");
         run.href = "https://github.com/" + repository + "/actions/runs/" +
           row.run + "/attempts/" + row.attempt;
-        run.textContent = row.revision.slice(0, 8) + " · Attempt " + row.attempt;
+        run.textContent = row.revision.slice(0, 8) + (row.attempt === "1" ? " · First run" : " · Rerun " + row.attempt);
         entry.append(run);
         if (row.score === null) entry.append(" · Outside limits");
         else {
           const gain = best === undefined || (lower ? row.score < best : row.score > best);
-          const label = best === undefined ? "First shown" : gain ? "Improved" :
-            row.score === best ? "Tied" : "Regressed";
+          const label = best === undefined ? "First shown" : gain ? "New best shown" :
+            row.score === best ? "Tied best shown" : "Below best shown";
           if (gain) best = row.score;
           entry.append(" · " + label + " " + row.score + " · Best shown " + best);
         }
@@ -275,7 +275,10 @@ function liveItem(row, includeRepo) {
     const run = "https://github.com/" + repo + "/actions/runs/" + row.run + "/attempts/" + row.attempt;
     const score = row.score === null ? "Outside limits" :
       row.score + (row.direction === "min" ? " · Lower wins" : " · Higher wins");
-    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo + "#reports"),
+    const query = new URLSearchParams({ challenge: row.challenge, benchmark: row.benchmark });
+    if (Number.isSafeInteger(row.repositoryId) && row.repositoryId > 0)
+      query.set("repositoryId", String(row.repositoryId));
+    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo + "?" + query + "#reports"),
       " · Reported " + score + " · ", liveLink(row.revision.slice(0, 8), run));
   }
   return li;

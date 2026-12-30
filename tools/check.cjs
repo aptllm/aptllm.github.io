@@ -3,7 +3,7 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.10.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.10.1)"));
+assert(read("llms.txt").includes("[CLI 0.11.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.11.0)"));
 assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -16,6 +16,7 @@ const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
 assert.match(one(".purpose").textContent, /developers and coding agents/);
+assert(one('a[href="https://github.com/aptllm/aptllm-cli#publish-from-github"]'));
 assert.equal(one(".topicLinks"), null);
 assert.equal(one("meta[name=referrer]").content, "no-referrer");
 assert.match(one('meta[http-equiv="Content-Security-Policy"]').content, /script-src 'self'/);
@@ -76,6 +77,16 @@ for (const project of projects) {
     assert(c);
     go(link.hash);
     assert.equal(one("#progress h2").textContent, c.title);
+    const exact = n => n.toLocaleString("en-US", {maximumSignificantDigits: 17});
+    const summary = one("#progress .replaySummary").textContent;
+    assert.ok(c.selectedAttempt > 0 && c.selectedAttempt < c.scores.length);
+    assert(summary.includes("Selected attempt " + c.selectedAttempt + " · " +
+      exact(c.scores[0]) + " → " + exact(c.scores[c.selectedAttempt])));
+    assert(summary.includes("Local replay · " + c.outcome));
+    if (c.confirmation) assert(summary.includes("Confirmation · " + c.confirmation.map(exact).join(" → ")));
+    if (c.selectedAttempt !== c.scores.length - 1)
+      assert(summary.includes("Latest attempt " + (c.scores.length - 1) + " · " + exact(c.scores.at(-1))));
+    assert(one("#progress .scoreTable tbody tr:nth-child(" + (c.selectedAttempt + 1) + ") th").textContent.includes("Selected"));
     assert(one('#progress a[href="' + projectHash + '"]'));
     assert.equal(
       one("#progress .row > a").href,
@@ -89,6 +100,7 @@ for (const project of projects) {
     assert.equal(new Set(ticks).size, ticks.length);
     assert.equal(all("#progress .copyLine").length, 5);
     const prompt = one('#progress [aria-label="Copy agent brief"]').previousElementSibling.textContent;
+    assert(prompt.includes("Recorded verdict: " + c.outcome));
     assert(prompt.includes(c.replayRevision ?? project.revision));
     assert(prompt.includes("challenges/" + c.id + "/aptllm.json"));
     assert(prompt.includes("Read only"));
@@ -178,7 +190,7 @@ async function checkResults() {
   await w.showResults(panel);
   assert.equal(all(".ciResults details").length, 2);
   assert.equal(all(".ciResults li").length, 6);
-  assert.match(one(".ciResults").textContent,/Tied 2.*Regressed 6 · Best shown 2.*Outside limits/);
+  assert.match(one(".ciResults").textContent,/Tied best shown 2.*Below best shown 6 · Best shown 2.*Outside limits/);
   rows = [];
   await w.showResults(panel);
   assert.equal(one(".ciResults"),null);
@@ -187,7 +199,7 @@ async function checkResults() {
 async function checkDirectory() {
   const offer = { repository: "public-owner/search", slug: "gh-42-find", title: "<b>Find sources</b>",
     challenge: "find", revision: "a".repeat(40) };
-  const report = { repository: offer.repository, challenge: "speed", source: "repository-reported",
+  const report = { repository: offer.repository, repositoryId: 42, challenge: "speed", source: "repository-reported",
     direction: "min", benchmark: "b".repeat(64), revision: offer.revision,
     run: "123", attempt: "2", outcome: "measured", score: 3 };
   let data = { challenges: [offer, {...offer, repository:"../secret"}, {...offer,slug:"../path"}],
@@ -211,7 +223,7 @@ async function checkDirectory() {
   assert.equal(entry.querySelectorAll("li").length, 2);
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/gh-42-find"]'));
   assert(entry.querySelector('a[href$="/actions/runs/123/attempts/2"]'));
-  assert(entry.querySelector('a[href="https://app.aptllm.com/projects/public-owner/search#reports"]'));
+  assert(entry.querySelector('a[href="https://app.aptllm.com/projects/public-owner/search?challenge=speed&benchmark=' + report.benchmark + '&repositoryId=42#reports"]'));
   go(entry.querySelector("h2 a").hash);
   assert.equal(entries().length, 1);
   go("#explore");
