@@ -59,11 +59,12 @@ addLink(start, "#projects", "Browse projects →");
 start.append(" · ");
 addLink(start, "https://github.com/aptllm/aptllm-cli#publish-from-github", "Publish from GitHub ↗");
 
-dashboard.querySelector(".heading h1").textContent = "Find a challenge. Test a better approach.";
+dashboard.querySelector(".heading h1").textContent = "Turn a benchmark into a contribution.";
 dashboard.querySelector(".purpose")?.remove();
 const purpose = d.createElement("p");
 purpose.className = "purpose";
-purpose.textContent = "AptLLM helps developers and coding agents measure a change before committing it. Run a project’s benchmark locally, compare your edit with the original and bring the evidence to a pull request. No account needed.";
+addLink(purpose, "https://github.com/aptllm/aptllm-cli#publish-from-github", "Publish a challenge");
+purpose.append(" in your GitHub repo. Invite developers and coding agents to test changes locally and bring the evidence to a pull request. Local comparisons need no account.");
 dashboard.querySelector(".heading").after(purpose);
 dashboard.querySelector(".freeHint").textContent = "Get the CLI ↗";
 dashboard.querySelector(".freeHint").href = "https://github.com/aptllm/aptllm-cli#install";

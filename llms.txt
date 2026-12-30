@@ -5,6 +5,7 @@
 - [Open a workspace](https://app.aptllm.com/) — sign in with GitHub. Ask the repository owner before installing the App or connecting a repository. Local evaluation needs no account.
 
 - [Publish from GitHub](https://github.com/aptllm/aptllm-cli#publish-from-github) — ask before designating a report or changing workspace approval. A passing workflow alone keeps results private.
+- [Invite contributors](https://github.com/aptllm/aptllm-cli#invite-contributors) — check every challenge before editing the README or workflow. If the README is benchmark data, copy the output of `aptllm --challenge NAME guide` to a separate contribution page outside all benchmark inputs. Compare fingerprints before and after.
 - [Browse projects](https://aptllm.com/#projects)
 - [Explore challenges](https://aptllm.com/#explore)
 - [CLI and scoring](https://github.com/aptllm/aptllm-cli#measure-a-change)
@@ -12,6 +13,8 @@
 Use the project’s pinned revision to inspect its contribution instructions and the selected challenges/NAME/aptllm.json. For a proposal without a manifest, review the linked pull request. The manifest defines scope and scoring. Work in isolation without secrets. Pick one policy and a finite budget. Record the baseline and fingerprint. Use development scores for search. Compare the final candidate and original on confirmation and check every guard. Report ties, regressions and limitations. Request authorization before publishing or using paid compute. Never submit a private token or journal.
 
 ## Reading the results
+
+For a contribution, reproduce the baseline at the reviewed revision. Start with a failing test on a real caller. Keep the regression test and any fixture with the change, even when extra files require manual review. Run the owning package tests. Include the fingerprint, paired scores and tradeoffs in the pull request. Check the next default branch baseline after merge before attributing any improvement.
 
 For [reviewed replays](https://aptllm.com/projects.json), index zero is the baseline. Compare it with `scores[selectedAttempt]`. Check the separate confirmation pair and recorded outcome. A later development score can lose after an earlier candidate was selected. Runner refinement selected attempt 7 of 11. Search and balance improved on development and lost on confirmation. The adaptive search failed its guard. Keep repository CI separate from local replays and independent reproduction.
 

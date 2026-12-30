@@ -15,6 +15,9 @@ const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
+assert.equal(one("#dashboard h1").textContent, "Turn a benchmark into a contribution.");
+assert.equal(one(".purpose a").href, "https://github.com/aptllm/aptllm-cli#publish-from-github");
+assert.match(one(".purpose").textContent, /pull request.*no account/);
 assert.match(one(".purpose").textContent, /developers and coding agents/);
 assert(one('a[href="https://github.com/aptllm/aptllm-cli#publish-from-github"]'));
 assert.equal(one(".topicLinks"), null);
@@ -221,6 +224,7 @@ async function checkDirectory() {
   assert.equal(entry.dataset.repo, offer.repository);
   assert.equal(entry.querySelector("b"), null);
   assert.equal(entry.querySelectorAll("li").length, 2);
+  assert.match(entry.textContent, /Repository-reported/);
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/gh-42-find"]'));
   assert(entry.querySelector('a[href$="/actions/runs/123/attempts/2"]'));
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/public-owner/search?challenge=speed&benchmark=' + report.benchmark + '&repositoryId=42#reports"]'));
