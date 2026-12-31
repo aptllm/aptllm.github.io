@@ -184,6 +184,79 @@ for (const el of all(list, "[id^=mini-]")) {
     ref.setAttribute("fill", "url(#" + id + ")");
   el.id = id;
 }
+// Scale only the exported paths. SVG text and controls stay at readable CSS sizes.
+// Read the original chart bounds from the grid so dots and paths share one projection.
+function formatPlot(panel, item) {
+  const svg = panel.querySelector(".plot");
+  const points = all(svg, "a[data-label]");
+  assert.equal(points.length, item.points.length);
+  const grid = all(svg, "g > path").map(line => {
+    const match = /^M([\d.]+) ([\d.]+)H([\d.]+)$/.exec(line.getAttribute("d"));
+    assert(match, "Unexpected chart grid");
+    const [, left, y, right] = match.map(Number);
+    return { line, left, right, y, label: line.parentElement.querySelector("text") };
+  });
+  const { left, right } = grid[0];
+  const top = Math.min(...grid.map(t => t.y));
+  const bottom = Math.max(...grid.map(t => t.y));
+  assert(right > left && bottom > top && grid.every(t => t.left === left && t.right === right));
+  const percent = (v, start, end) => {
+    assert(v >= start && v <= end, "Point outside exported grid");
+    return (v - start) / (end - start) * 100 + "%";
+  };
+  const x = v => percent(v, left, right);
+  const y = v => percent(v, top, bottom);
+  const lines = d.createElementNS(svg.namespaceURI, "svg");
+  lines.setAttribute("viewBox", [left, top, right - left, bottom - top].join(" "));
+  lines.setAttribute("preserveAspectRatio", "none");
+  lines.setAttribute("aria-hidden", "true");
+  svg.removeAttribute("viewBox");
+  for (const tick of grid) {
+    tick.label.setAttribute("x", "0");
+    tick.label.setAttribute("y", y(tick.y));
+    tick.label.setAttribute("dx", "-14");
+    tick.label.setAttribute("dy", "4");
+    lines.append(tick.line);
+  }
+  for (const label of [...svg.children].filter(el => el.localName === "text")) {
+    const index = Number(label.textContent.slice(1)) - 1;
+    // The export rounds an index at each quartile. Snap the tick to that actual point.
+    assert(points[index] && label.textContent === "#" + (index + 1));
+    label.textContent = index ? "#" + index : "Baseline";
+    label.setAttribute("x", x(Number(points[index].querySelector("circle").getAttribute("cx"))));
+    label.setAttribute("y", "100%");
+    label.setAttribute("dy", "32");
+  }
+  const paths = all(svg, "path");
+  const attempts = paths.find(path => path.getAttribute("stroke") === "#9cb6d5");
+  attempts?.classList.add("attemptSeries");
+  lines.append(...paths);
+  svg.prepend(lines);
+  const best = paths.at(-1).getAttribute("stroke");
+  assert.match(best, /^#[a-f0-9]{6}$/i);
+  panel.querySelector(".legend").style.setProperty("--best", best);
+  const gap = 100 / Math.max(1, points.length - 1);
+  svg.style.setProperty("--step", gap + "%");
+  for (const [i, point] of points.entries()) {
+    const [oldTarget, dot] = all(point, "circle");
+    const cx = x(Number(dot.getAttribute("cx")));
+    const cy = y(Number(dot.getAttribute("cy")));
+    if (points.length > 1) assert(Math.abs(parseFloat(cx) - gap * i) < 0.001);
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", cy);
+    const target = d.createElementNS(svg.namespaceURI, "rect");
+    target.setAttribute("x", cx);
+    target.setAttribute("y", cy);
+    target.setAttribute("fill", "transparent");
+    oldTarget.replaceWith(target);
+  }
+  // A direct SVG flex item can lose edge hits in WebKit. Keep it in a block
+  // with the readout so a shared attempt brings both into view.
+  const frame = d.createElement("div");
+  frame.className = "plotFrame";
+  svg.replaceWith(frame);
+  frame.append(svg, panel.querySelector(".legend"));
+}
 for (const [i, item] of items.entries()) {
   const panel = parse(pages[i]).querySelector("#progress");
   assert.equal(panel.querySelector("h2").textContent, item.title);
@@ -422,6 +495,7 @@ for (const [i, item] of items.entries()) {
   const activity = d.createElement("small");
   activity.className = "repoActivity";
   if (item.points.length) {
+    formatPlot(panel, item);
     const measurements = d.createElement("details");
     measurements.className = "scoreTable";
     const label = d.createElement("summary");
@@ -429,8 +503,9 @@ for (const [i, item] of items.entries()) {
     const table = d.createElement("table");
     table.createCaption().textContent = item.metric + " · " +
       (item.direction === "min" ? "Lower" : "Higher") + " is better";
+    const columns = ["Step", "Measured", "Best so far"];
     const heading = table.createTHead().insertRow();
-    for (const title of ["Step", "Measured", "Best so far"]) {
+    for (const title of columns) {
       const th = d.createElement("th");
       th.scope = "col";
       th.textContent = title;
@@ -441,11 +516,14 @@ for (const [i, item] of items.entries()) {
       const row = body.insertRow();
       const name = d.createElement("th");
       name.scope = "row";
-      name.textContent = point.label || String(index + 1);
+      addLink(name, "#chart/" + item.id + "/" + index, point.label || String(index + 1));
       if (index === item.selectedAttempt) name.append(" · Selected");
       row.append(name);
-      row.insertCell().textContent = String(point.score);
-      row.insertCell().textContent = String(point.best);
+      for (const value of [point.score, point.best]) {
+        const cell = row.insertCell();
+        cell.dataset.heading = columns[cell.cellIndex];
+        cell.textContent = String(value);
+      }
     }
     measurements.append(label);
     if (!commandForConfirmation) measurements.append(replay);

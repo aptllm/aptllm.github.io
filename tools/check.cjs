@@ -59,6 +59,47 @@ function checkInlineLinks() {
   }
 }
 checkInlineLinks();
+function checkPlot(hash, scores) {
+  const panel = one("#progress");
+  const plot = panel.querySelector(".plot");
+  assert(!plot.hasAttribute("viewBox"), "Axis labels and score targets must not shrink with the lines");
+  const lines = plot.querySelector("svg");
+  assert.equal(lines.getAttribute("preserveAspectRatio"), "none");
+  assert.equal(lines.querySelector("text, a"), null);
+  const links = Array.from(plot.querySelectorAll("a[data-label]"));
+  const rows = all("#progress .scoreTable tbody th a");
+  assert.equal(links.length, scores.length);
+  assert.equal(rows.length, scores.length);
+  const heading = all("#progress .scoreTable thead th").map(th => th.textContent);
+  for (const cell of all("#progress .scoreTable tbody td"))
+    assert.equal(cell.dataset.heading, heading[cell.cellIndex]);
+  const axis = [...plot.children].filter(node => node.localName === "text");
+  assert.equal(axis[0].textContent, "Baseline");
+  assert.equal(axis.at(-1).textContent, "#" + (scores.length - 1));
+  const table = panel.querySelector(".scoreTable");
+  table.open = true;
+  const original = table.textContent;
+  for (const [i, link] of links.entries()) {
+    const url = hash + "/" + i;
+    const label = i ? "Attempt " + i : "Baseline";
+    assert.equal(rows[i].textContent, label);
+    assert.equal(rows[i].hash, url);
+    assert.equal(link.getAttribute("href"), url);
+    assert(link.dataset.label.startsWith(label + " · "));
+    assert.equal(link.getAttribute("aria-label"), link.dataset.label);
+    assert.equal(link.querySelector("title").textContent, link.dataset.label);
+    assert.match(link.querySelector("circle").getAttribute("cx"), /%$/);
+    assert.match(link.querySelector("circle").getAttribute("cy"), /%$/);
+    go(url);
+    assert.equal(one("#progress"), panel, "Do not discard open instructions or request new reports on every point");
+    assert(table.open);
+    assert.equal(table.textContent, original, "Inspection must not change the selected candidate");
+    assert.equal(one("#progress [data-readout]").textContent, link.dataset.label);
+    assert.deepEqual(all('#progress .plot [aria-current="true"]'), [link]);
+    assert.deepEqual(all('#progress .scoreTable [aria-current="true"]'), [rows[i]]);
+  }
+  table.open = false;
+}
 function go(hash) {
   w.history.replaceState(null, "", hash);
   w.dispatchEvent(new w.Event("hashchange"));
@@ -205,6 +246,7 @@ for (const project of projects) {
     }
     assert.equal(localCommand("measurement"), measurement + expected);
     if (c.scores?.length) {
+      checkPlot(link.hash, c.scores);
       go(link.hash + "/0");
       assert.match(one("#progress [data-readout]").textContent, /Baseline/);
     }

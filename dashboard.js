@@ -664,19 +664,39 @@ function update(renderChart = true) {
     activityBox.append(button);
   }
   if (!browse) showResults(panel);
-  const points = all("#progress [data-label]");
-  const readout = one("#progress [data-readout]");
-  points.forEach((node, i) => {
+  const readout = panel.querySelector("[data-readout]");
+  const summary = readout?.textContent;
+  for (const [i, node] of all("#progress .plot [data-label]").entries()) {
     node.setAttribute("href", "#chart/" + active.dataset.id + "/" + i);
-    const show = () => {
+    node.onmouseenter = node.onfocus = () => {
       readout.textContent = node.dataset.label;
     };
-    node.onmouseenter = node.onfocus = show;
-    if (location.hash === node.getAttribute("href")) {
-      node.classList.add("picked");
-      show();
-    }
+    node.onmouseleave = node.onblur = () => {
+      const current = panel.querySelector('.plot [aria-current="true"]');
+      readout.textContent = current?.dataset.label ?? summary;
+    };
+  }
+  // A link to the current fragment will not fire hashchange a second time.
+  panel.addEventListener("click", event => {
+    const link = event.target.closest(".scoreTable th a, .plot a");
+    if (link?.getAttribute("href") === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey)
+      inspectPoint();
   });
+}
+
+// A point is a view of this replay. Keep open instructions, the selected
+// candidate and any in-flight history request intact while inspecting it.
+function inspectPoint() {
+  const links = all("#progress .plot a[data-label]");
+  const matches = el => el.getAttribute("href") === location.hash;
+  const point = links.find(matches);
+  if (!point) return false;
+  for (const el of [...links, ...all("#progress .scoreTable th a")])
+    el.setAttribute("aria-current", String(matches(el)));
+  one("#progress [data-readout]").textContent = point.dataset.label;
+  point.focus?.({ preventScroll: true });
+  point.closest(".plotFrame").scrollIntoView({ block: "nearest" });
+  return true;
 }
 one("#projectDirectory .directorySummary").append(document.createElement("a"));
 one("#projectDirectory .directorySummary a").textContent = "Clear filters";
@@ -692,6 +712,7 @@ for (const form of all(".discover form,.filters form")) {
   form.oninput = update;
 }
 function route() {
+  if (chartId() && !one("#dashboard").hidden && !one(".panels").hidden && inspectPoint()) return;
   // Preserve a search when sorting or changing topics within Explore.
   if (!location.hash.startsWith("#explore") || one("#explore").hidden)
     one("#explore input[type=search]").value = "";
@@ -707,13 +728,24 @@ function route() {
   update();
   if (location.hash === "#start") one("#start").scrollIntoView();
   else if (chartId()) {
+    if (inspectPoint()) return;
     const panel = one("#progress");
     panel.setAttribute("tabindex","-1");
     panel.focus({preventScroll:true});
-    panel.scrollIntoView({ block: location.hash.split("/").length > 2 ? "center" : "start" });
+    panel.scrollIntoView({ block: "start" });
   }
   else scrollTo(0, 0);
 }
+// Reloading with instructions previously expanded can restore a scroll offset
+// far below the chart. Realign the deep link after initial history restoration.
+window.addEventListener("pageshow", event => {
+  const point = one('#progress .plot [aria-current="true"]');
+  if (!event.persisted && point && window.requestAnimationFrame)
+    requestAnimationFrame(() => {
+      if (point.isConnected && document.activeElement === point)
+        point.closest(".plotFrame").scrollIntoView({ block: "nearest" });
+    });
+});
 window.addEventListener("hashchange", route);
 route();
 refreshDirectory();

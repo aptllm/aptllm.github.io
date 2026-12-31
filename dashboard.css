@@ -347,12 +347,38 @@ header a:hover,
     13px Arial,
     system-ui,
     sans-serif;
+  /* Reserve space inside the SVG for labels and all four edges of each hit area. */
   overflow: visible;
+  padding: 22px 24px 40px 72px;
+  height: clamp(224px, calc(21vw + 62px), 284px);
+  font-variant-numeric: tabular-nums;
 }
-.plot a:is(:hover, :focus) circle:last-of-type {
+.plotFrame { scroll-margin-block: 1rem; }
+.plotFrame .legend { margin-top: 14px; }
+.plot svg { overflow: visible; }
+.plot path { vector-effect: non-scaling-stroke; }
+.plot stop:first-child { stop-opacity: 0.2; }
+.plot .attemptSeries { stroke: #afc7e1; opacity: 1; }
+.plot a rect {
+  width: min(42px, var(--step));
+  height: 42px;
+  transform-box: fill-box;
+  transform: translate(-50%, -50%);
+}
+.plot a:is(:hover, :focus-visible, [aria-current="true"]) circle {
   stroke: white;
   stroke-width: 3px;
+  r: 6px;
 }
+.legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  border-top: 3px solid var(--best);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.legend > span + span::before { border-top: 2px solid #afc7e1; }
 .legend {
   flex-wrap: wrap;
   gap: 8px 18px;
@@ -488,9 +514,6 @@ header a:hover,
   }
   .scorePanel {
     padding: 16px;
-  }
-  .plot {
-    font-size: 24px;
   }
   .filters nav {
     font-size: 13px;
@@ -756,13 +779,6 @@ footer {
 #activity .event {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
-.scorePanel .plot a:hover circle:last-child,
-.scorePanel .plot a:focus circle:last-child,
-.scorePanel .plot a.picked circle:last-child {
-  stroke: white;
-  stroke-width: 3;
-  r: 7px;
-}
 .box,
 .scorePanel,
 .event > div,
@@ -990,6 +1006,41 @@ footer {
   overflow-wrap: anywhere;
 }
 #progress .scoreTable th:first-child { text-align: left; }
+#progress .scoreTable th a {
+  display: inline-flex;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+#progress .scoreTable th a[aria-current="true"] {
+  color: white;
+  text-decoration-thickness: 3px;
+}
+#progress .scoreTable tbody th { padding-block: 0; }
+#progress .scoreTable { container-type: inline-size; }
+@container (max-width: 26rem) {
+  /* Give long decimal scores their own lines. Preserve column headers for readers. */
+  #progress .scoreTable thead { position: absolute; clip-path: inset(50%); }
+  #progress .scoreTable tbody tr {
+    display: grid;
+    padding-block-end: 8px;
+    border-top: 1px solid #ffffff2e;
+  }
+  #progress .scoreTable tbody th, #progress .scoreTable td {
+    padding: 0;
+    border: 0;
+  }
+  #progress .scoreTable td {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  #progress .scoreTable td::before {
+    content: attr(data-heading) / "";
+    color: #b1c4d7;
+  }
+}
 #progress p a {
   display: inline;
   text-decoration: underline;
@@ -1025,6 +1076,7 @@ footer {
 .replaySteps small { display: block; margin-top: 8px; color: #c3d8ee; }
 :focus-visible { outline: 3px solid #2264be; outline-offset: 4px; }
 #progress :focus-visible { outline-color: #a2fbd7; }
+#progress .plot a:focus-visible { outline-offset: -2px; outline-width: 2px; }
 .refreshShared { margin: 12px 0 0; font-size: 14px; }
 @media (max-width: 640px) {
   .startPaths { gap: 7px; margin-bottom: 10px; }
@@ -1039,7 +1091,6 @@ footer {
   .overview .heading h1 { max-width: 19ch; }
   .overview .purpose { margin-bottom: 16px; }
   #progress .copyLine { grid-template-columns: minmax(0, 1fr); }
-  .scorePanel .plot text { font-size: 18px; }
 }
 @media (max-width: 360px) {
   .startPaths a { flex: 1 1 100%; text-align: center; }
