@@ -114,12 +114,14 @@ async function showResults(panel) {
     const groups = new Map();
     for (const row of rows) {
       if (row?.repository !== repository || row.challenge !== challenge ||
+          !Number.isSafeInteger(row.repositoryId) || row.repositoryId <= 0 ||
           row.source !== "repository-reported" || !["min", "max"].includes(row.direction) ||
-          !/^[a-f0-9]{64}$/.test(row.benchmark) || !/^[a-f0-9]{40}$/.test(row.revision) ||
-          ![row.run, row.attempt].every(id => /^[1-9][0-9]*$/.test(id)) ||
+          typeof row.benchmark !== "string" || !/^[a-f0-9]{64}$/.test(row.benchmark) ||
+          typeof row.revision !== "string" || !/^[a-f0-9]{40}$/.test(row.revision) ||
+          ![row.run, row.attempt].every(id => typeof id === "string" && /^[1-9][0-9]*$/.test(id)) ||
           !(row.outcome === "outside-limits" && row.score === null ||
             row.outcome === "measured" && Number.isFinite(row.score))) continue;
-      const key = row.benchmark + "/" + row.direction;
+      const key = row.repositoryId + "/" + row.benchmark + "/" + row.direction;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(row);
     }
@@ -129,16 +131,19 @@ async function showResults(panel) {
     const title = document.createElement("strong");
     title.textContent = "Repository reports";
     section.append(title);
+    const reusedName = new Set([...groups.values()].map(group => group[0].repositoryId)).size > 1;
     for (const group of groups.values()) {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
       const first = group[0];
       const lower = first.direction === "min";
-      summary.textContent = "Benchmark " + first.benchmark.slice(0, 12) + " · " +
+      summary.textContent = (reusedName ? "Repository " + first.repositoryId + " · " : "") +
+        "Benchmark " + first.benchmark.slice(0, 12) + " · " +
         (lower ? "lower" : "higher") + " is better · " + group.length +
         (group.length === 1 ? " attempt" : " attempts");
       summary.title = first.benchmark;
       details.append(summary);
+      details.append(liveLink("Reproduce this benchmark", reportURL(first)));
       const list = document.createElement("ol");
       let best;
       for (const row of group) {
@@ -264,6 +269,11 @@ function liveLink(label, href) {
   a.href = href;
   return a;
 }
+function reportURL(row) {
+  const query = new URLSearchParams({ challenge:row.challenge, benchmark:row.benchmark,
+    repositoryId:String(row.repositoryId) });
+  return "https://app.aptllm.com/projects/" + row.repository + "?" + query + "#reports";
+}
 function liveItem(row, includeRepo) {
   const li = document.createElement("li");
   const repo = row.repository;
@@ -275,10 +285,7 @@ function liveItem(row, includeRepo) {
     const run = "https://github.com/" + repo + "/actions/runs/" + row.run + "/attempts/" + row.attempt;
     const score = row.score === null ? "Outside limits" :
       row.score + (row.direction === "min" ? " · Lower wins" : " · Higher wins");
-    const query = new URLSearchParams({ challenge: row.challenge, benchmark: row.benchmark });
-    if (Number.isSafeInteger(row.repositoryId) && row.repositoryId > 0)
-      query.set("repositoryId", String(row.repositoryId));
-    li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo + "?" + query + "#reports"),
+    li.append(liveLink(row.challenge, reportURL(row)),
       " · Repository-reported · " + score + " · ", liveLink(row.revision.slice(0, 8), run));
   }
   return li;
@@ -308,11 +315,24 @@ function filterLive(index, q, group) {
   section.append(title, list);
   return true;
 }
+// The invitation must expire with the directory. Fall back to the separate
+// reviewed CPU replay on withdrawal, stale data or an unavailable service.
+function updateInvitation(rows) {
+  const link = one("#tryChallenge");
+  if (!link) return;
+  const report = rows.find(row => !row.slug && row.repository === "aptllm/aptllm-runner" &&
+    row.repositoryId === 1512674619 && row.challenge === "search" && row.outcome === "measured" &&
+    row.direction === "min" && row.benchmark === link.dataset.replayBenchmark);
+  link.setAttribute("href", report ? reportURL(report) : "#chart/aptllm-runner-search");
+  one("#tryContext").textContent = report ? "CPU · Repository-reported" : "CPU · Local replay";
+}
+updateInvitation([]);
 function applyDirectory(rows) {
   const signature = JSON.stringify(rows);
   if (signature === lastDirectory) return;
   lastDirectory = signature;
   liveRows = rows;
+  updateInvitation(rows);
   for (const el of all("[data-live-entry]")) el.remove();
   for (const section of liveSections) {
     section.replaceChildren();
@@ -385,7 +405,8 @@ async function refreshDirectory() {
         typeof r.slug === "string" && /^gh-[1-9][0-9]*-[a-z0-9-]+$/.test(r.slug) &&
         r.slug.endsWith("-" + r.challenge)),
       ...reports.filter(r => valid(r) && !r.slug && !r.title && r.source === "repository-reported" &&
-        ["min","max"].includes(r.direction) && /^[a-f0-9]{64}$/.test(r.benchmark) &&
+        Number.isSafeInteger(r.repositoryId) && r.repositoryId > 0 &&
+        ["min","max"].includes(r.direction) && typeof r.benchmark === "string" && /^[a-f0-9]{64}$/.test(r.benchmark) &&
         [r.run,r.attempt].every(id => typeof id === "string" && /^[1-9][0-9]*$/.test(id)) &&
         (r.outcome === "measured" && Number.isFinite(r.score) ||
           r.outcome === "outside-limits" && r.score === null)).reverse(),
@@ -671,7 +692,12 @@ function route() {
   }
   update();
   if (location.hash === "#start") one("#start").scrollIntoView();
-  else if (chartId()) one("#progress").scrollIntoView({ block: "center" });
+  else if (chartId()) {
+    const panel = one("#progress");
+    panel.setAttribute("tabindex","-1");
+    panel.focus({preventScroll:true});
+    panel.scrollIntoView({ block: location.hash.split("/").length > 2 ? "center" : "start" });
+  }
   else scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

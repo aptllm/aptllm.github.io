@@ -24,6 +24,10 @@ Preview over HTTP. Check Dashboard and Explore, select points with the keyboard,
 
 ## Dashboard rendering
 
+“Try a challenge” starts with a reviewed CPU replay. Only the live directory can replace that link with the matching repository-reported benchmark. An unavailable, expired or withdrawn report reverts to the separate local replay. Never embed a revocable report, its score or a visitor's workspace in the static site. Keep repository IDs separate even when two reports use the same name.
+
+Each chart includes **Reproduce**, **Give to my agent** and **Bring a solver**. The copy buttons work locally. A user can read and select the instructions manually. **Add my benchmark** opens the command preview on the app. Keep setup, GitHub access and approval of public reporting separate.
+
 The published HTML contains the rendered dashboard and Explore views, including chart templates for each benchmark. Refresh these views and projects.json together from the same approved snapshot. The page uses no live workspace credentials. Open a chart via #chart/epichord-resample, then try #explore and select another project. Check the pinned source, status, evidence and feedback links before publishing.
 
 ## Topics
@@ -45,6 +49,8 @@ node tools/check.cjs
 Each project has a shareable `#projects/OWNER%2FREPO` link. An optional draft number links to the project’s own GitHub review. A project with no challenges has no chart or score. Each replay under `results/<challenge-key>.json` pins its own candidate revision and evaluator. Keep this revision stable when a new project revision changes an unrelated challenge. Check the candidate and base solution digests against the public commits before linking them.
 
 ## GitHub activity and chart data
+
+Keep [the replay inputs](tools/replays.json) in sync with the reviewed Git revisions. Check out each public revision in isolation, inspect the manifest and record its primary solution, timeout and full fingerprint from `aptllm --challenge NAME check`. Verify the original policy's baseline and separate confirmation command where present. When a patch is published, repeat the recorded paired comparison and check its full fingerprints, solution hashes and raw measurements. Do not describe an unavailable policy as reproduced. Do not substitute a newer evaluator at a moving branch. Keep the homepage CPU invitation tied to the reviewed benchmark and GitHub repository ID.
 
 Selecting “Load recent activity from GitHub” checks recent pull requests for that public repository through the anonymous GitHub API. If there are no pull requests, the panel links to the latest commit. The browser omits credentials and the referrer, caches responses for five minutes per repository and keeps a direct link if GitHub is unavailable. GitHub receives the visitor’s IP address. No workspace API or private experiment data is involved.
 
