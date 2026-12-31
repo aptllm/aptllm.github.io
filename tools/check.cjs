@@ -5,6 +5,8 @@ const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
 assert(read("llms.txt").includes("[CLI 0.12.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.12.0)"));
 assert.match(read("llms.txt"), /check --validate/);
+for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
+    "failed hypotheses","challenge NAME guide","independent histories"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
   runScripts: "outside-only",
@@ -15,10 +17,18 @@ const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
-assert.equal(one("#dashboard h1").textContent, "Turn a benchmark into a contribution.");
-assert.equal(one(".purpose a").href, "https://github.com/aptllm/aptllm-cli#publish-from-github");
-assert.match(one(".purpose").textContent, /pull request.*no account/);
+assert.equal(one("#dashboard h1").textContent, "Turn a benchmark into a pull request.");
+const starter = () => one("#tryChallenge");
+const fallback = "#chart/aptllm-runner-search";
+assert.equal(starter().getAttribute("href"), fallback);
+assert.equal(starter().textContent, "Try a challenge");
+assert.equal(one("#addBenchmark").href, "https://app.aptllm.com/configure#benchmark");
+assert.equal(one("#addBenchmark").textContent,"Add my benchmark");
+assert.match(one(".purpose").textContent, /no account/i);
 assert.match(one(".purpose").textContent, /developers and coding agents/);
+assert.match(one(".featuredChange").textContent, /Epichord replay · 39.56% fewer heap bytes requested/);
+assert.equal(one(".featuredChange").hash,"#chart/epichord-resample");
+assert.equal(one("#progress .performance b").textContent,"39.56% better");
 assert(one('a[href="https://github.com/aptllm/aptllm-cli#publish-from-github"]'));
 assert.equal(one(".topicLinks"), null);
 assert.equal(one("meta[name=referrer]").content, "no-referrer");
@@ -101,14 +111,43 @@ for (const project of projects) {
     );
     const ticks = all("#progress .plot g > text").map(el => el.textContent);
     assert.equal(new Set(ticks).size, ticks.length);
-    assert.equal(all("#progress .copyLine").length, 5);
+    const pin=JSON.parse(read("tools/replays.json"))[one(".challenge.selected").dataset.id];
+    assert.equal(pin.revision,c.replayRevision ?? project.revision);
+    assert.match(pin.benchmark,/^[a-f0-9]{64}$/);
+    assert.equal(one("#progress .row > a").textContent.trim(),"View source");
+    assert.deepEqual(all("#progress .replaySteps > summary").map(el=>el.textContent),
+      ["Reproduce","Give to my agent","Bring a solver"]);
+    const solver = one("#progress .solverSteps");
+    assert.match(solver.textContent, /External search/);
+    assert.match(solver.textContent, /independent histories/);
+    assert.match(solver.textContent, /validation/);
+    assert.equal(solver.textContent.includes("--strategy"), !!pin.confirmationCommand);
+    if (pin.confirmationCommand) {
+      assert.match(solver.textContent,/--bounds/);
+      assert.match(solver.textContent,/numeric/);
+      assert.equal(solver.querySelector("a").href,"https://github.com/aptllm/aptllm-runner#readme");
+    }
+    const facts=one("#progress .replayFacts").textContent;
+    assert(facts.includes(pin.solution));
+    assert(facts.includes(pin.timeoutMs/1000 + " s"));
+    assert.match(facts, /Bun|Rust/);
+    assert.equal(all("#progress .copyLine").length, pin.confirmationCommand ? 6 : 5);
     const prompt = one('#progress [aria-label="Copy agent brief"]').previousElementSibling.textContent;
-    assert(prompt.includes("Recorded verdict: " + c.outcome));
+    assert(prompt.includes("Recorded verdict · " + c.outcome));
     assert(prompt.includes(c.replayRevision ?? project.revision));
     assert(prompt.includes("challenges/" + c.id + "/aptllm.json"));
+    assert(prompt.includes(pin.solution));
+    assert(prompt.includes(pin.benchmark));
+    assert(prompt.includes("three pairs"));
     assert(prompt.includes("Read only"));
-    assert.match(prompt, /production caller/);
-    assert.match(prompt, /failing test/);
+    if(pin.confirmationCommand) {
+      assert(prompt.includes(pin.confirmationCommand));
+      assert.equal(one('#progress [aria-label="Copy confirmation"]').previousElementSibling.textContent, pin.confirmationCommand);
+      assert.match(prompt, /held-out/);
+    } else {
+      assert.match(prompt, /production caller/);
+      assert.match(prompt, /failing test/);
+    }
     assert.match(prompt, /shortcut/);
     assert.match(prompt, /regression guard/);
     assert.match(one("#progress .replaySteps").textContent, /project.s tests/);
@@ -123,6 +162,8 @@ for (const project of projects) {
       assert.equal(data.project, project.repository);
       assert.equal(data.challenge, c.id);
       if (data.candidatePublished) {
+        assert.equal(pin.benchmark,data.benchmark);
+        assert(prompt.includes(data.baseRevision));
         assert(one('#progress a[href="' + data.evaluator + '"]'));
         assert.equal(localCommand("measurement"), data.command);
         assert.equal(one('#progress a[href*="/compare/"]').href,
@@ -174,11 +215,13 @@ async function checkResults() {
   Object.defineProperty(w.document, "hidden", { configurable: true, value: false });
   const panel = one("#progress");
   const {repository, challenge} = panel.dataset;
-  const row = {repository, challenge, revision:"a".repeat(40), benchmark:"b".repeat(64),
+  const row = {repository, repositoryId:42, challenge, revision:"a".repeat(40), benchmark:"b".repeat(64),
     source:"repository-reported", direction:"min", run:"12", outcome:"measured"};
   let rows = [4, 2, 2, 6].map((score,i) => ({...row,score,attempt:String(i+1)}));
   rows.push({...row,attempt:"5",score:null,outcome:"outside-limits"},
-    {...rows[0],benchmark:"c".repeat(64)}, {...rows[0],challenge:"private-control"});
+    {...rows[0],benchmark:"c".repeat(64)}, {...rows[0],challenge:"private-control"},
+    {...rows[0],repositoryId:43,score:1}, {...rows[0],repositoryId:"42",score:-1},
+    {...rows[0],repositoryId:undefined,score:0});
   w.document.documentElement.removeAttribute("data-public-results");
   let calls = 0;
   w.fetch = async (url, options) => {
@@ -191,8 +234,16 @@ async function checkResults() {
   assert.equal(calls, 0);
   w.document.documentElement.setAttribute("data-public-results", "");
   await w.showResults(panel);
-  assert.equal(all(".ciResults details").length, 2);
-  assert.equal(all(".ciResults li").length, 6);
+  assert.equal(all(".ciResults details").length, 3);
+  assert.equal(one(".ciResults details > a").href,
+    "https://app.aptllm.com/projects/" + repository + "?challenge=" + challenge +
+    "&benchmark=" + row.benchmark + "&repositoryId=42#reports");
+  assert.equal(all(".ciResults li").length, 7);
+  const different = all(".ciResults details")[2];
+  assert(different.querySelector("a").href.endsWith("&repositoryId=43#reports"));
+  assert.match(different.textContent, /First shown 1/);
+  assert.match(different.querySelector("summary").textContent, /Repository 43/);
+  assert(!one(".ciResults").textContent.includes("shown -1"));
   assert.match(one(".ciResults").textContent,/Tied best shown 2.*Below best shown 6 · Best shown 2.*Outside limits/);
   rows = [];
   await w.showResults(panel);
@@ -236,6 +287,30 @@ async function checkDirectory() {
   search.dispatchEvent(new w.Event("input", {bubbles:true}));
   assert.equal(all("#explore .livePublications li").length, 2);
   const original = data;
+  const starterReport = { ...report, repository:"aptllm/aptllm-runner",repositoryId:1512674619,
+    challenge:"search",benchmark:JSON.parse(read("tools/replays.json"))["aptllm-runner-search"].benchmark };
+  const target = "https://app.aptllm.com/projects/aptllm/aptllm-runner?challenge=search&benchmark=" +
+    starterReport.benchmark + "&repositoryId=1512674619#reports";
+  data = {challenges:[],reports:[starterReport]};
+  await w.refreshDirectory();
+  assert.equal(starter().href,target);
+  assert(!read("index.html").includes(starterReport.revision));
+  assert(!read("index.html").includes(target));
+  for(const change of [{source:"private"},{repositoryId:undefined},{repositoryId:"42"},
+    {repositoryId:42},{direction:"max"},{benchmark:"e".repeat(64)},
+    {repository:"other/aptllm-runner"},{challenge:"cache"}, {benchmark:["a".repeat(64)]},
+    {score:null,outcome:"outside-limits"}]) {
+    data = {challenges:[],reports:[{...starterReport,...change}]};
+    await w.refreshDirectory();
+    assert.equal(starter().getAttribute("href"),fallback);
+  }
+  data = {challenges:[],reports:[starterReport]};
+  await w.refreshDirectory();
+  assert.equal(starter().href,target);
+  w.dispatchEvent(new w.Event("pagehide"));
+  assert.equal(starter().getAttribute("href"),fallback);
+  data = original;
+  await w.refreshDirectory();
   go("#explore/?attempts");
   assert.equal(search.value, "public-owner");
   assert.equal(all("#explore .livePublications li").length, 2);
