@@ -5,9 +5,10 @@ const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
 assert(read("llms.txt").includes("[CLI 0.14.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.0)"));
 assert.match(read("llms.txt"), /check --validate/);
-for (const args of ["guide","check","baseline","compare --base HEAD --dry-run","compare --base HEAD --repeat 3 --progress","compare --base HEAD --confirm --dry-run"])
+for (const args of ["guide","check","baseline","compare --base HEAD --repeat 3 --progress --dry-run","compare --base HEAD --confirm --dry-run"])
   assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
-for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
+assert.doesNotMatch(read("llms.txt"), /compare --base HEAD --(?:dry-run|repeat 3 --progress --expect-benchmark)/);
+for (const item of ["--manifest-only --dry-run","--strategy","planFingerprint",
     "failed hypotheses","challenge NAME guide","independent histories","plan.argv","plan.command","--expect-plan","--reject-for EDITABLE FILE"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -161,9 +162,12 @@ for (const project of projects) {
     assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,3);
     assert.equal(localCommand("edit comparison"), cli + "compare --base HEAD --repeat 3 --progress" + expected);
     assert(prompt.includes(localCommand("manifest check")));
-    assert(prompt.includes(localCommand("edit comparison")));
+    assert(prompt.includes(cli + "compare --base HEAD --repeat 3 --progress --dry-run" + expected));
+    assert(!prompt.includes(localCommand("edit comparison")));
+    for (const part of ["plan.argv", "--expect-plan", "planFingerprint"]) assert(prompt.includes(part));
+    assert.match(one("#progress .replaySteps").textContent, /--dry-run.*plan\.command/);
     assert(prompt.includes(localCommand("measurement")));
-    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.13\.0/);
+    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.14\.0/);
     let measurement = cli + "baseline";
     assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
     assert.match(one("#progress .copyLine code").textContent,/git switch --detach [a-f0-9]{40}$/);
