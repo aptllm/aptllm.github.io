@@ -3,7 +3,7 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.12.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.12.0)"));
+assert(read("llms.txt").includes("[CLI 0.13.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.13.0)"));
 assert.match(read("llms.txt"), /check --validate/);
 for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
     "failed hypotheses","challenge NAME guide","independent histories"]) assert(read("llms.txt").includes(item));

@@ -31,7 +31,7 @@ For [reviewed replays](https://aptllm.com/projects.json), index zero is the base
 - [Epichord resampling run data](https://aptllm.com/results/epichord-resample.json) — three local comparisons of merged revisions.
 - [CompressLLM snapshot diff run data](https://aptllm.com/results/compressllm-diff.json) — three local comparisons of merged revisions.
 
-Start with the [CLI 0.12.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.12.0) and `aptllm guide`. Run `aptllm check --all` before executing trusted code. Compare a local edit with `aptllm --challenge NAME compare --base HEAD --dry-run`, then measure only within the approved budget. Report changed inputs and secondary regressions even when the overall score improves.
+Start with the [CLI 0.13.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.13.0) and `aptllm guide`. Run `aptllm check --all` before executing trusted code. Compare a local edit with `aptllm --challenge NAME compare --base HEAD --dry-run`, then measure only within the approved budget. Report changed inputs and secondary regressions even when the overall score improves.
 
 Trace the benchmark to its production caller. Reproduce a failing test, make a small fix and run the project’s tests. A regression guard is a floor to maintain. For a declared validation command, review it before running `aptllm --challenge NAME check --validate`. When authoring a challenge, use `aptllm --challenge NAME check --validate --reject WRONG --reject SHORTCUT` to verify both an incorrect result and a metric shortcut. Only an expected invariant violation should exit 1 with `{"rejected":true}` on standard output. Never report a failed validation as a win. Review CPU cost, memory and scaling alongside the primary metric.
 
