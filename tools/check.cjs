@@ -3,7 +3,7 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.11.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.11.0)"));
+assert(read("llms.txt").includes("[CLI 0.12.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.12.0)"));
 assert.match(read("llms.txt"), /check --validate/);
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -15,6 +15,9 @@ const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
+assert.equal(one("#dashboard h1").textContent, "Turn a benchmark into a contribution.");
+assert.equal(one(".purpose a").href, "https://github.com/aptllm/aptllm-cli#publish-from-github");
+assert.match(one(".purpose").textContent, /pull request.*no account/);
 assert.match(one(".purpose").textContent, /developers and coding agents/);
 assert(one('a[href="https://github.com/aptllm/aptllm-cli#publish-from-github"]'));
 assert.equal(one(".topicLinks"), null);
@@ -221,6 +224,7 @@ async function checkDirectory() {
   assert.equal(entry.dataset.repo, offer.repository);
   assert.equal(entry.querySelector("b"), null);
   assert.equal(entry.querySelectorAll("li").length, 2);
+  assert.match(entry.textContent, /Repository-reported/);
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/gh-42-find"]'));
   assert(entry.querySelector('a[href$="/actions/runs/123/attempts/2"]'));
   assert(entry.querySelector('a[href="https://app.aptllm.com/projects/public-owner/search?challenge=speed&benchmark=' + report.benchmark + '&repositoryId=42#reports"]'));

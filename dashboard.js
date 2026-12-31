@@ -279,7 +279,7 @@ function liveItem(row, includeRepo) {
     if (Number.isSafeInteger(row.repositoryId) && row.repositoryId > 0)
       query.set("repositoryId", String(row.repositoryId));
     li.append(liveLink(row.challenge, "https://app.aptllm.com/projects/" + repo + "?" + query + "#reports"),
-      " · Reported " + score + " · ", liveLink(row.revision.slice(0, 8), run));
+      " · Repository-reported · " + score + " · ", liveLink(row.revision.slice(0, 8), run));
   }
   return li;
 }
