@@ -3,12 +3,12 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.13.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.13.0)"));
+assert(read("llms.txt").includes("[CLI 0.14.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.0)"));
 assert.match(read("llms.txt"), /check --validate/);
-for (const args of ["guide","check","baseline","compare --base HEAD --dry-run","compare --base HEAD --repeat 3 --progress"])
+for (const args of ["guide","check","baseline","compare --base HEAD --dry-run","compare --base HEAD --repeat 3 --progress","compare --base HEAD --confirm --dry-run"])
   assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
 for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
-    "failed hypotheses","challenge NAME guide","independent histories"]) assert(read("llms.txt").includes(item));
+    "failed hypotheses","challenge NAME guide","independent histories","plan.argv","plan.command","--expect-plan","--reject-for EDITABLE FILE"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
   runScripts: "outside-only",
