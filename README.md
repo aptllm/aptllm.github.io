@@ -26,7 +26,7 @@ Preview over HTTP. Check Dashboard and Explore, select points with the keyboard,
 
 “Try a challenge” starts with a reviewed CPU replay. Only the live directory can replace that link with the matching repository-reported benchmark. An unavailable, expired or withdrawn report reverts to the separate local replay. Never embed a revocable report, its score or a visitor's workspace in the static site. Keep repository IDs separate even when two reports use the same name.
 
-Each chart includes **Reproduce**, **Give to my agent** and **Bring a solver**. The copy buttons work locally. A user can read and select the instructions manually. **Add my benchmark** opens the command preview on the app. Keep setup, GitHub access and approval of public reporting separate.
+Each chart includes **Reproduce**, **Give to my agent** and **Bring a solver**. The copy buttons work locally. A user can read and select the instructions manually. The comparison preview and agent brief must include the same repeat count, revision choice and benchmark fingerprint. For an exact replay, run the preview’s `plan.command` or literal `plan.argv`. Keep the separate direct command available for a fresh comparison. **Add my benchmark** opens the command preview on the app. Keep setup, GitHub access and approval of public reporting separate.
 
 The published HTML contains the rendered dashboard and Explore views, including chart templates for each benchmark. Refresh these views and projects.json together from the same approved snapshot. The page uses no live workspace credentials. Open a chart via #chart/epichord-resample, then try #explore and select another project. Check the pinned source, status, evidence and feedback links before publishing.
 

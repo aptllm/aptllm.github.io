@@ -966,6 +966,12 @@ footer {
 #progress .replaySteps { min-width: 0; }
 #progress .replaySteps[open] { padding-block-end: 14px; }
 #progress .copyLine .cliOption { white-space: nowrap; }
+#progress .replaySteps p code {
+  display: inline;
+  padding: 0.1em 0.25em;
+  border-radius: 3px;
+  white-space: nowrap;
+}
 #progress .copyLine .cliFingerprint { color: #c6e3ec; }
 #progress .copyLine + p { margin-block-start: 14px; }
 #progress .replaySteps summary { min-height: 44px; }

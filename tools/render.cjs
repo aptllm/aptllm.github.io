@@ -270,11 +270,19 @@ for (const [i, item] of items.entries()) {
     return status;
   };
   const edited = d.createElement("p");
-  edited.textContent = "Run the project’s tests before and after editing. This command measures three pairs against the checked-out commit with the working evaluator. Unstaged edits count. To preview first, append --dry-run. Check the inputs and run the returned plan.command.";
-  const compare = d.createElement("code");
+  edited.textContent = "Run the project’s tests before and after editing. Preview three pairs against the checked-out commit without running project code. Unstaged edits count.";
   const pairs = "compare --base HEAD --repeat 3 --progress";
+  const preview = d.createElement("code");
+  preview.textContent = cli(pairs + " --dry-run");
+  const reviewed = d.createElement("p");
+  const plan = d.createElement("code");
+  plan.textContent = "plan.command";
+  reviewed.append("Check the commit, file hashes and warnings. To measure exactly what you reviewed, use the returned ", plan, ". Preview again if the inputs change.");
+  const direct = d.createElement("p");
+  direct.textContent = "For a fresh comparison without a saved plan, run this instead. Both sides use the working evaluator.";
+  const compare = d.createElement("code");
   compare.textContent = cli(pairs);
-  local.append(block("measurement",command), edited, block("edit comparison",compare));
+  local.append(block("measurement",command), edited, block("comparison preview",preview), reviewed, direct, block("edit comparison",compare));
   if (commandForConfirmation) {
     const explain = d.createElement("p");
     explain.textContent = "After selection, run once on each version in separate clean directories. Keep these inputs out of search. Reject a confirmation regression or a failed guard.";
@@ -296,7 +304,7 @@ for (const [i, item] of items.entries()) {
     (commandForConfirmation
       ? "Check the original policy. Reject a shortcut that changes the workload. After selection confirm both policies on held-out inputs with " + commandForConfirmation + ". "
       : "Trace the production caller. For a bug, write a failing test first. Reject a shortcut that only changes the score. ") +
-    "Respect any regression guard. Reproduce the baseline with " + command.textContent + ". Try one local change. Run the project tests. If the budget allows three pairs, preview with " + cli(pairs + " --dry-run") +
+    "Respect any regression guard. Reproduce the baseline with " + command.textContent + ". Try one local change. Run the project tests. If the budget allows three pairs, preview with " + preview.textContent +
     ". Review the base, hashes, changed inputs and warnings. Run plan.argv with the shell disabled. Keep --expect-plan and verify planFingerprint matches plan.fingerprint. " +
     "Stop on drift, failed tests, a missed limit or lost confirmation. Return a local diff or failed hypothesis with scores, inputs, environment, cost and tradeoffs.";
   const replay = panel.querySelector(".replaySummary");
@@ -445,7 +453,7 @@ for (const [i, item] of items.entries()) {
     panel.append(measurements);
   }
   // Keep flags intact at small widths. The entire command remains selectable.
-  for (const code of [check,command,compare]) {
+  for (const code of [check,command,preview,compare]) {
     const text = code.textContent;
     code.replaceChildren(...text.split(/(--[a-z-]+|[a-f0-9]{64})/g).map((token,index) => {
       if (index % 2 === 0) return token;

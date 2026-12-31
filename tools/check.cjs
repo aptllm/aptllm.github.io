@@ -147,7 +147,8 @@ for (const project of projects) {
     assert(facts.includes(pin.solution));
     assert(facts.includes(pin.timeoutMs/1000 + " s"));
     assert.match(facts, /Bun|Rust/);
-    assert.equal(all("#progress .copyLine").length, pin.confirmationCommand ? 6 : 5);
+    assert(one('#progress [aria-label="Copy comparison preview"]'));
+    assert.equal(all("#progress .copyLine").length, pin.confirmationCommand ? 7 : 6);
     const prompt = one('#progress [aria-label="Copy agent brief"]').previousElementSibling.textContent;
     assert(prompt.includes("Recorded verdict · " + c.outcome));
     assert(prompt.includes(c.replayRevision ?? project.revision));
@@ -171,11 +172,14 @@ for (const project of projects) {
     const expected = " --expect-benchmark " + pin.benchmark;
     const cli = "aptllm --challenge " + c.id + " ";
     assert.equal(localCommand("manifest check"), cli + "check" + expected);
-    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(3).fill(pin.benchmark));
-    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,3);
+    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(4).fill(pin.benchmark));
+    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,4);
     assert.equal(localCommand("edit comparison"), cli + "compare --base HEAD --repeat 3 --progress" + expected);
     assert(prompt.includes(localCommand("manifest check")));
-    assert(prompt.includes(cli + "compare --base HEAD --repeat 3 --progress --dry-run" + expected));
+    const preview = localCommand("comparison preview");
+    assert.equal(preview, cli + "compare --base HEAD --repeat 3 --progress --dry-run" + expected);
+    assert.equal(preview.replace(" --dry-run",""), localCommand("edit comparison"));
+    assert(prompt.includes(preview));
     assert(!prompt.includes(localCommand("edit comparison")));
     for (const part of ["plan.argv", "--expect-plan", "planFingerprint"]) assert(prompt.includes(part));
     assert.match(one("#progress .replaySteps").textContent, /--dry-run.*plan\.command/);
@@ -547,6 +551,7 @@ async function checkCopy() {
   const check = button("manifest check");
   const measure = button("measurement");
   const compare = button("edit comparison");
+  const preview = button("comparison preview");
   const writes = [];
   let finish;
   Object.defineProperty(w.navigator, "clipboard", { configurable:true, value:{
@@ -569,7 +574,11 @@ async function checkCopy() {
   assert.equal(compare.textContent,"Copy");
   assert.equal(check.textContent,"Selected");
   assert.equal(w.getSelection().toString(),check.previousElementSibling.textContent);
-  assert.deepEqual(writes,[check,measure,compare,check].map(b=>b.previousElementSibling.textContent));
+  await preview.onclick();
+  assert.equal(preview.textContent,"Copied");
+  assert.equal(check.textContent,"Copy");
+  assert.deepEqual(writes,[check,measure,compare,check,preview].map(b=>b.previousElementSibling.textContent));
+  assert.equal(writes.at(-1).replace(" --dry-run",""),writes[2]);
   delete w.navigator.clipboard;
   console.log("Verified exact copy, late clipboard replies and manual selection.");
 }
