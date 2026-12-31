@@ -47,6 +47,18 @@ assert.equal(one(".challenge.selected").dataset.id, one("#dashboard").dataset.fe
 assert.equal(one("#progress .copyLine button").hidden, false);
 assert.doesNotMatch(read("dashboard.css"),/^:focus\)/m);
 assert.doesNotMatch(read("llms.txt"), /invite-only/i);
+const dashboardStyle = w.document.createElement("style");
+dashboardStyle.textContent = read("dashboard.css");
+w.document.head.append(dashboardStyle);
+function checkInlineLinks() {
+  const links = all("#progress p a");
+  assert(links.length > 0);
+  for (const link of links) {
+    const css = w.getComputedStyle(link);
+    assert.match(css.textDecorationLine || css.textDecoration, /\bunderline\b/, link.textContent);
+  }
+}
+checkInlineLinks();
 function go(hash) {
   w.history.replaceState(null, "", hash);
   w.dispatchEvent(new w.Event("hashchange"));
@@ -93,6 +105,7 @@ for (const project of projects) {
     assert(c);
     go(link.hash);
     assert.equal(one("#progress h2").textContent, c.title);
+    checkInlineLinks();
     const exact = n => n.toLocaleString("en-US", {maximumSignificantDigits: 17});
     const summary = one("#progress .replaySummary").textContent;
     assert.ok(c.selectedAttempt > 0 && c.selectedAttempt < c.scores.length);

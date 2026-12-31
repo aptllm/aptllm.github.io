@@ -984,7 +984,12 @@ footer {
   overflow-wrap: anywhere;
 }
 #progress .scoreTable th:first-child { text-align: left; }
-#progress p a { display: inline; }
+#progress p a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+#progress p a:is(:hover, :focus-visible) { text-decoration-thickness: 2px; }
 #progress .copyLine {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
