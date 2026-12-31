@@ -5,6 +5,8 @@ const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
 assert(read("llms.txt").includes("[CLI 0.13.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.13.0)"));
 assert.match(read("llms.txt"), /check --validate/);
+for (const args of ["guide","check","baseline","compare --base HEAD --dry-run","compare --base HEAD --repeat 3 --progress"])
+  assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
 for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
     "failed hypotheses","challenge NAME guide","independent histories"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
@@ -152,7 +154,17 @@ for (const project of projects) {
     assert.match(prompt, /regression guard/);
     assert.match(one("#progress .replaySteps").textContent, /project.s tests/);
     const localCommand = key => one('#progress [aria-label="Copy ' + key + '"]').previousElementSibling.textContent;
-    assert.equal(localCommand("edit comparison"), "aptllm --challenge " + c.id + " compare --base HEAD --repeat 3 --progress");
+    const expected = " --expect-benchmark " + pin.benchmark;
+    const cli = "aptllm --challenge " + c.id + " ";
+    assert.equal(localCommand("manifest check"), cli + "check" + expected);
+    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(3).fill(pin.benchmark));
+    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,3);
+    assert.equal(localCommand("edit comparison"), cli + "compare --base HEAD --repeat 3 --progress" + expected);
+    assert(prompt.includes(localCommand("manifest check")));
+    assert(prompt.includes(localCommand("edit comparison")));
+    assert(prompt.includes(localCommand("measurement")));
+    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.13\.0/);
+    let measurement = cli + "baseline";
     assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
     assert.match(one("#progress .copyLine code").textContent,/git switch --detach [a-f0-9]{40}$/);
     assert(one("#progress .copyLine code").textContent.endsWith(c.replayRevision ?? project.revision));
@@ -165,11 +177,12 @@ for (const project of projects) {
         assert.equal(pin.benchmark,data.benchmark);
         assert(prompt.includes(data.baseRevision));
         assert(one('#progress a[href="' + data.evaluator + '"]'));
-        assert.equal(localCommand("measurement"), data.command);
+        measurement = data.command;
         assert.equal(one('#progress a[href*="/compare/"]').href,
           base + "/compare/" + data.baseRevision + "..." + data.candidateRevision);
       }
     }
+    assert.equal(localCommand("measurement"), measurement + expected);
     if (c.scores?.length) {
       go(link.hash + "/0");
       assert.match(one("#progress [data-readout]").textContent, /Baseline/);
@@ -511,4 +524,37 @@ async function checkRecovery() {
   }
 }
 
-checkActivity().then(checkResults).then(checkDirectory).then(checkRecovery).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
+async function checkCopy() {
+  go("#chart/aptllm-runner-search");
+  const button = label => one('#progress [aria-label="Copy ' + label + '"]');
+  const check = button("manifest check");
+  const measure = button("measurement");
+  const compare = button("edit comparison");
+  const writes = [];
+  let finish;
+  Object.defineProperty(w.navigator, "clipboard", { configurable:true, value:{
+    writeText(text) {
+      writes.push(text);
+      if (writes.length===1) return new Promise(resolve=>{finish=resolve;});
+      if (writes.length===4) throw new Error("Unavailable");
+    }
+  }});
+  const first = check.onclick();
+  await measure.onclick();
+  finish();
+  await first;
+  assert.equal(check.textContent,"Copy");
+  assert.equal(measure.textContent,"Copied");
+  await compare.onclick();
+  assert.equal(measure.textContent,"Copy");
+  assert.equal(compare.textContent,"Copied");
+  await check.onclick();
+  assert.equal(compare.textContent,"Copy");
+  assert.equal(check.textContent,"Selected");
+  assert.equal(w.getSelection().toString(),check.previousElementSibling.textContent);
+  assert.deepEqual(writes,[check,measure,compare,check].map(b=>b.previousElementSibling.textContent));
+  delete w.navigator.clipboard;
+  console.log("Verified exact copy, late clipboard replies and manual selection.");
+}
+
+checkActivity().then(checkResults).then(checkDirectory).then(checkRecovery).then(checkCopy).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
