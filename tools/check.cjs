@@ -3,11 +3,12 @@ const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.14.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.0)"));
+assert(read("llms.txt").includes("[CLI 0.14.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.1)"));
 assert.match(read("llms.txt"), /check --validate/);
-for (const args of ["guide","check","baseline","compare --base HEAD --dry-run","compare --base HEAD --repeat 3 --progress","compare --base HEAD --confirm --dry-run"])
+for (const args of ["guide","check","baseline","compare --base HEAD --repeat 3 --progress --dry-run","compare --base HEAD --confirm --dry-run"])
   assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
-for (const item of ["--manifest-only --dry-run","--strategy","compare --base HEAD --dry-run",
+assert.doesNotMatch(read("llms.txt"), /compare --base HEAD --(?:dry-run|repeat 3 --progress --expect-benchmark)/);
+for (const item of ["--manifest-only --dry-run","--strategy","planFingerprint",
     "failed hypotheses","challenge NAME guide","independent histories","plan.argv","plan.command","--expect-plan","--reject-for EDITABLE FILE"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -46,6 +47,59 @@ assert.equal(one(".challenge.selected").dataset.id, one("#dashboard").dataset.fe
 assert.equal(one("#progress .copyLine button").hidden, false);
 assert.doesNotMatch(read("dashboard.css"),/^:focus\)/m);
 assert.doesNotMatch(read("llms.txt"), /invite-only/i);
+const dashboardStyle = w.document.createElement("style");
+dashboardStyle.textContent = read("dashboard.css");
+w.document.head.append(dashboardStyle);
+function checkInlineLinks() {
+  const links = all("#progress p a");
+  assert(links.length > 0);
+  for (const link of links) {
+    const css = w.getComputedStyle(link);
+    assert.match(css.textDecorationLine || css.textDecoration, /\bunderline\b/, link.textContent);
+  }
+}
+checkInlineLinks();
+function checkPlot(hash, scores) {
+  const panel = one("#progress");
+  const plot = panel.querySelector(".plot");
+  assert(!plot.hasAttribute("viewBox"), "Axis labels and score targets must not shrink with the lines");
+  const lines = plot.querySelector("svg");
+  assert.equal(lines.getAttribute("preserveAspectRatio"), "none");
+  assert.equal(lines.querySelector("text, a"), null);
+  const links = Array.from(plot.querySelectorAll("a[data-label]"));
+  const rows = all("#progress .scoreTable tbody th a");
+  assert.equal(links.length, scores.length);
+  assert.equal(rows.length, scores.length);
+  const heading = all("#progress .scoreTable thead th").map(th => th.textContent);
+  for (const cell of all("#progress .scoreTable tbody td"))
+    assert.equal(cell.dataset.heading, heading[cell.cellIndex]);
+  const axis = [...plot.children].filter(node => node.localName === "text");
+  assert.equal(axis[0].textContent, "Baseline");
+  assert.equal(axis.at(-1).textContent, "#" + (scores.length - 1));
+  const table = panel.querySelector(".scoreTable");
+  table.open = true;
+  const original = table.textContent;
+  for (const [i, link] of links.entries()) {
+    const url = hash + "/" + i;
+    const label = i ? "Attempt " + i : "Baseline";
+    assert.equal(rows[i].textContent, label);
+    assert.equal(rows[i].hash, url);
+    assert.equal(link.getAttribute("href"), url);
+    assert(link.dataset.label.startsWith(label + " · "));
+    assert.equal(link.getAttribute("aria-label"), link.dataset.label);
+    assert.equal(link.querySelector("title").textContent, link.dataset.label);
+    assert.match(link.querySelector("circle").getAttribute("cx"), /%$/);
+    assert.match(link.querySelector("circle").getAttribute("cy"), /%$/);
+    go(url);
+    assert.equal(one("#progress"), panel, "Do not discard open instructions or request new reports on every point");
+    assert(table.open);
+    assert.equal(table.textContent, original, "Inspection must not change the selected candidate");
+    assert.equal(one("#progress [data-readout]").textContent, link.dataset.label);
+    assert.deepEqual(all('#progress .plot [aria-current="true"]'), [link]);
+    assert.deepEqual(all('#progress .scoreTable [aria-current="true"]'), [rows[i]]);
+  }
+  table.open = false;
+}
 function go(hash) {
   w.history.replaceState(null, "", hash);
   w.dispatchEvent(new w.Event("hashchange"));
@@ -92,6 +146,7 @@ for (const project of projects) {
     assert(c);
     go(link.hash);
     assert.equal(one("#progress h2").textContent, c.title);
+    checkInlineLinks();
     const exact = n => n.toLocaleString("en-US", {maximumSignificantDigits: 17});
     const summary = one("#progress .replaySummary").textContent;
     assert.ok(c.selectedAttempt > 0 && c.selectedAttempt < c.scores.length);
@@ -133,7 +188,8 @@ for (const project of projects) {
     assert(facts.includes(pin.solution));
     assert(facts.includes(pin.timeoutMs/1000 + " s"));
     assert.match(facts, /Bun|Rust/);
-    assert.equal(all("#progress .copyLine").length, pin.confirmationCommand ? 6 : 5);
+    assert(one('#progress [aria-label="Copy comparison preview"]'));
+    assert.equal(all("#progress .copyLine").length, pin.confirmationCommand ? 7 : 6);
     const prompt = one('#progress [aria-label="Copy agent brief"]').previousElementSibling.textContent;
     assert(prompt.includes("Recorded verdict · " + c.outcome));
     assert(prompt.includes(c.replayRevision ?? project.revision));
@@ -157,13 +213,19 @@ for (const project of projects) {
     const expected = " --expect-benchmark " + pin.benchmark;
     const cli = "aptllm --challenge " + c.id + " ";
     assert.equal(localCommand("manifest check"), cli + "check" + expected);
-    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(3).fill(pin.benchmark));
-    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,3);
+    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(4).fill(pin.benchmark));
+    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,4);
     assert.equal(localCommand("edit comparison"), cli + "compare --base HEAD --repeat 3 --progress" + expected);
     assert(prompt.includes(localCommand("manifest check")));
-    assert(prompt.includes(localCommand("edit comparison")));
+    const preview = localCommand("comparison preview");
+    assert.equal(preview, cli + "compare --base HEAD --repeat 3 --progress --dry-run" + expected);
+    assert.equal(preview.replace(" --dry-run",""), localCommand("edit comparison"));
+    assert(prompt.includes(preview));
+    assert(!prompt.includes(localCommand("edit comparison")));
+    for (const part of ["plan.argv", "--expect-plan", "planFingerprint"]) assert(prompt.includes(part));
+    assert.match(one("#progress .replaySteps").textContent, /--dry-run.*plan\.command/);
     assert(prompt.includes(localCommand("measurement")));
-    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.13\.0/);
+    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.14\.0/);
     let measurement = cli + "baseline";
     assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
     assert.match(one("#progress .copyLine code").textContent,/git switch --detach [a-f0-9]{40}$/);
@@ -184,6 +246,7 @@ for (const project of projects) {
     }
     assert.equal(localCommand("measurement"), measurement + expected);
     if (c.scores?.length) {
+      checkPlot(link.hash, c.scores);
       go(link.hash + "/0");
       assert.match(one("#progress [data-readout]").textContent, /Baseline/);
     }
@@ -530,6 +593,7 @@ async function checkCopy() {
   const check = button("manifest check");
   const measure = button("measurement");
   const compare = button("edit comparison");
+  const preview = button("comparison preview");
   const writes = [];
   let finish;
   Object.defineProperty(w.navigator, "clipboard", { configurable:true, value:{
@@ -552,7 +616,11 @@ async function checkCopy() {
   assert.equal(compare.textContent,"Copy");
   assert.equal(check.textContent,"Selected");
   assert.equal(w.getSelection().toString(),check.previousElementSibling.textContent);
-  assert.deepEqual(writes,[check,measure,compare,check].map(b=>b.previousElementSibling.textContent));
+  await preview.onclick();
+  assert.equal(preview.textContent,"Copied");
+  assert.equal(check.textContent,"Copy");
+  assert.deepEqual(writes,[check,measure,compare,check,preview].map(b=>b.previousElementSibling.textContent));
+  assert.equal(writes.at(-1).replace(" --dry-run",""),writes[2]);
   delete w.navigator.clipboard;
   console.log("Verified exact copy, late clipboard replies and manual selection.");
 }
