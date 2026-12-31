@@ -362,6 +362,7 @@ header a:hover,
   margin-left: auto;
 }
 #activity {
+  align-self: start;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -964,7 +965,9 @@ footer {
 #progress .join { margin: 0; border-block: 1px solid #ffffff2e; padding-block: 3px; gap: 0; }
 #progress .replaySteps { min-width: 0; }
 #progress .replaySteps[open] { padding-block-end: 14px; }
-#progress .replaySteps > code { margin-block: 10px; user-select: all; }
+#progress .copyLine .cliOption { white-space: nowrap; }
+#progress .copyLine .cliFingerprint { color: #c6e3ec; }
+#progress .copyLine + p { margin-block-start: 14px; }
 #progress .replaySteps summary { min-height: 44px; }
 #progress .scoreTable summary, #progress .replaySteps summary {
   color: #83f6d1;
@@ -992,7 +995,8 @@ footer {
 #progress .copyLine button {
   background: #dcfff3;
   color: #163b35;
-  min-height: 40px;
+  min-width: 86px;
+  min-height: 44px;
   padding: 8px 12px;
 }
 #progress .reportNotice, #progress .feedWait { color: #c3d8ee; }

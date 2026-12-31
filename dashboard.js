@@ -442,22 +442,36 @@ for (const event of ["keydown", "pointerdown", "scroll"])
   document.addEventListener(event, activeVisitor, { passive: true });
 
 function enableCopy(panel) {
+  let latest = 0;
+  let clearFeedback;
   for (const button of panel.querySelectorAll(".copyLine button")) {
     button.hidden = false;
     button.onclick = async () => {
+      const request = ++latest;
+      clearFeedback?.();
       const code = button.previousElementSibling;
       const status = button.closest("details").querySelector("[role=status]");
       try {
         await navigator.clipboard.writeText(code.textContent);
+        if (request !== latest || !button.isConnected) return;
+        button.textContent = "Copied";
         status.textContent = "Copied " + button.getAttribute("aria-label").slice(5) + ".";
       } catch {
+        if (request !== latest || !button.isConnected) return;
         const range = document.createRange();
         range.selectNodeContents(code);
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
+        button.textContent = "Selected";
         status.textContent = "Command selected. Use your device’s copy command.";
       }
+      const restore = setTimeout(() => { button.textContent = "Copy"; }, 1800);
+      clearFeedback = () => {
+        clearTimeout(restore);
+        button.textContent = "Copy";
+        status.textContent = "";
+      };
     };
   }
 }
