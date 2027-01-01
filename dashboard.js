@@ -260,7 +260,10 @@ refreshButton.type = "button";
 refreshButton.className = "quiet refreshShared";
 refreshButton.hidden = true;
 refreshButton.onclick = () => refreshDirectory();
-one("header").after(refreshButton);
+const feedStatus = document.createElement("div");
+feedStatus.className = "feedStatus";
+feedStatus.append(refreshButton);
+one(".filters").before(feedStatus);
 let liveRows = [];
 let lastDirectory = "";
 function liveLink(label, href) {
@@ -300,10 +303,12 @@ const chartLabels = new Map(cards.map(card => {
 function filterLive(index, q, group) {
   const section = liveSections[index];
   const visible = liveRows.filter(row => {
+    // A local replay outcome cannot be applied to a different live revision.
+    if (index && hasSelection()) return false;
     const labels = chartLabels.get(row.repository.toLowerCase() + "/" + row.challenge);
     if (group && group !== labels?.project && !labels?.topics.split(" ").includes(group)) return false;
-    return [row.repository, row.challenge, row.title, labels?.project, labels?.topics.replaceAll("-", " ")]
-      .some(s => s?.toLowerCase().includes(q));
+    return matchQuery([row.repository, row.challenge, row.title, labels?.project,
+      labels?.topics.replaceAll("-", " ")].join(" "),q);
   });
   section.hidden = !visible.length;
   section.replaceChildren();
@@ -476,13 +481,110 @@ function enableCopy(panel) {
   }
 }
 
-function update(renderChart = true) {
+// Static findings and links always come from the reviewed export. A URL can
+// select an existing item but cannot supply a repository, score or command.
+const choices = all(".storyChoice");
+if (choices.length > 1) {
+  one(".cases").hidden = false;
+  choices.forEach(choice => {
+    choice.onclick = () => {
+      for (const button of choices) {
+        const selected = button === choice;
+        button.setAttribute("aria-pressed", String(selected));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
+      }
+    };
+  });
+}
+
+const chartMessage = document.createElement("section");
+chartMessage.id = "chartMessage";
+chartMessage.className = "box";
+chartMessage.hidden = true;
+chartMessage.tabIndex = -1;
+const chartReason = document.createElement("h2");
+chartMessage.append(chartReason, liveLink("Browse available challenges →", "#explore"));
+one(".panels").before(chartMessage);
+const stepNames = ["reproduce", "agent", "solver"];
+function chartRoute() {
+  if (!/^#chart(?:\/|$)/.test(location.hash)) return {};
+  const [,id,step,...extra] = location.hash.split("/");
+  const card = cards.find(c => c.dataset.id === id);
+  if (!card) return { error:"This replay is unavailable" };
+  if (extra.length || (step !== undefined && !stepNames.includes(step) &&
+      (!/^(0|[1-9]\d*)$/.test(step) || Number(step) >= Number(card.dataset.scores)))) {
+    return { error:"This attempt is unavailable" };
+  }
+  return { card, step };
+}
+
+const topics=one(".topicDrawer");
+const narrow=window.matchMedia?.("(max-width: 900px)");
+const adaptTopics=()=>{topics.open=!narrow?.matches;};
+narrow?.addEventListener("change",adaptTopics);
+adaptTopics();
+const finder = one(".finder");
+finder.hidden = false;
+const reset = one("#clearChoices");
+const selectors = ["runtime","evidence"].map(id => document.getElementById(id));
+const exploreSearch = one("#explore input[type=search]");
+const hasSelection = () => selectors.some(node => node.value);
+function applyChoices(query) {
+  const params = new URLSearchParams(query);
+  for (const node of selectors) {
+    const value = params.get(node.id);
+    node.value = [...node.options].some(o => o.value === value) ? value : "";
+  }
+}
+function browseHash(group, attempts) {
+  const options = attempts ? ["attempts"] : [];
+  for (const field of selectors) if (field.value)
+    options.push(field.id+"="+encodeURIComponent(field.value));
+  return "#explore/" + encodeURIComponent(group) + (options.length ? "?"+options.join("&") : "");
+}
+function matchQuery(text, q) {
+  const source = text.toLowerCase();
+  return q.split(/\s+/).every(term => source.includes(term));
+}
+finder.oninput = () => {
+  const [path,query] = location.hash.slice(1).split("?");
+  const group = decode(path.split("/")[1] || "");
+  history.replaceState(null,"",browseHash(group, new URLSearchParams(query).has("attempts")));
+  update(false);
+};
+reset.onclick = () => {
+  exploreSearch.value = "";
+  applyChoices("");
+  history.replaceState(null,"","#explore");
+  update(false);
+  exploreSearch.focus();
+};
+const dashboardSearch=one(".filters input[type=search]");
+const clearDashboard = document.createElement("button");
+clearDashboard.className = "quiet clearDashboard";
+clearDashboard.type = "button";
+clearDashboard.textContent = "Reset filters";
+clearDashboard.hidden = true;
+one(".filters nav").append(clearDashboard);
+clearDashboard.onclick = () => {
+  one(".filters select").value = dashboardSearch.value = "";
+  update(true,true);
+  dashboardSearch.focus();
+};
+
+function update(renderChart = true, preserveSelection = false) {
   const [path, query] = location.hash.slice(1).split("?");
   const [route, key] = path.split("/");
   const view = route === "proposals" ? "projects" : route;
   const browse = view === "explore";
   const directory = view === "projects" || view === "orgs";
-  document.title = dashboardTitle;
+  const target = chartRoute();
+  chartMessage.hidden = !target.error;
+  if (target.error) chartReason.textContent = target.error;
+  document.title = target.error ? target.error + " · AptLLM" :
+    browse ? "Explore challenges · AptLLM" : directory ? "Explore projects · AptLLM" : dashboardTitle;
+  const feedAnchor = one(directory ? "#projectDirectory .directorySummary" : browse ? "#explore .directory" : ".filters");
+  if (feedAnchor.previousElementSibling !== feedStatus) feedAnchor.before(feedStatus);
   if (directory || browse) clearResults();
   one("#dashboard").hidden = browse || directory;
   one("#explore").hidden = !browse;
@@ -545,6 +647,7 @@ function update(renderChart = true) {
   const title = [...one(".filters select").options].find(
     (o) => o.value === group,
   )?.textContent;
+  if (browse) topics.querySelector("summary").textContent = title && group ? "Topics and projects · "+title : "Topics and projects";
   const shared = filterLive(Number(browse), q, group);
   const visible = cards.filter((c) => {
     const entry = entries.get(c.dataset.id);
@@ -552,24 +655,28 @@ function update(renderChart = true) {
       (!group ||
         c.dataset.project === group ||
         c.dataset.topics.split(" ").includes(group)) &&
-      (matches(entry, q) ||
-        c.dataset.id.includes(q) ||
-        c.dataset.topics.replaceAll("-", " ").includes(q));
+      (!browse || selectors.every((node,i) => !node.value ||
+        entry.dataset[i ? "proof" : "runtime"].split(" ").includes(node.value))) &&
+      matchQuery([entry.dataset.extra,c.dataset.id,
+        c.dataset.topics.replaceAll("-", " ")].join(" "),q);
     c.hidden = entry.hidden = !ok;
     return ok;
   });
   const picked = cards.find((c) => c.dataset.id === chartId());
   const featured = one("#dashboard").dataset.featured;
-  const active = visible.includes(picked) ? picked :
+  const active = target.error ? undefined : visible.includes(picked) ? picked :
     visible.find(c => c.dataset.id === featured) ?? visible[0];
-  for (const event of all("#activity .event"))
-    event.hidden = !visible.some(
-      (c) => event.hash === "#chart/" + c.dataset.id,
-    );
+  for (const event of all("#activity .event")) {
+    event.hidden = !visible.some(c => event.hash === "#chart/" + c.dataset.id);
+    if (active && event.hash === "#chart/" + active.dataset.id) event.setAttribute("aria-current","true");
+    else event.removeAttribute("aria-current");
+  }
   const activity = one("#activity");
   activity.hidden = !one("#activity .event:not([hidden])");
   one(".panels").style.gridTemplateColumns = activity.hidden ? "100%" : "";
-  const byAttempts = query === "attempts";
+  const byAttempts = new URLSearchParams(query).has("attempts");
+  reset.hidden = !(group || q || hasSelection() || byAttempts);
+  clearDashboard.hidden = !(group || q);
   const sorted = [...entries.values()];
   if (byAttempts)
     sorted.sort((a, b) => Number(b.dataset.scores) - Number(a.dataset.scores));
@@ -584,28 +691,22 @@ function update(renderChart = true) {
     (n === 1 ? " project" : " projects");
   for (const a of all("#explore .directory nav a")) {
     const sort = a.closest(".directoryTitle");
-    const attempts = a.hash.endsWith("?attempts");
-    if (sort)
-      a.hash =
-        "#explore/" + encodeURIComponent(group) + (attempts ? "?attempts" : "");
-    a.setAttribute(
-      "aria-current",
-      (
-        sort
-          ? attempts === byAttempts
-          : a.hash === "#explore/" + encodeURIComponent(group)
-      )
-        ? "page"
-        : "false",
-    );
+    const [tag, filters] = a.hash.slice(1).split("?");
+    const attempts = new URLSearchParams(filters).has("attempts");
+    const topic = decode(tag.split("/")[1] || "");
+    if (sort) a.hash = browseHash(group,attempts);
+    else if(tag.startsWith("explore/")) a.hash = browseHash(topic,byAttempts);
+    a.setAttribute("aria-current",(sort ? attempts === byAttempts : topic === group) ? "page" : "false");
   }
   const hint = one("#explore .hint");
   hint.textContent = shared && !visible.length ? "No reviewed charts match." : visible.length
-    ? "Select a challenge for scores and contribution instructions."
+    ? hasSelection() ? "Showing local replays only. Reset filters to include shared challenges."
+      : "Choose a challenge to see the scores, run it locally or brief your agent."
     : "No matching challenges. ";
   emptyDashboard.textContent = "No matching challenges. ";
   for (const el of repositories) {
     if (
+      (browse && hasSelection()) ||
       el.querySelector("li") ||
       !(q || group) ||
       !matches(el, q) ||
@@ -620,7 +721,12 @@ function update(renderChart = true) {
   }
   emptyDashboard.hidden =
     (shared || !!visible.length) && !emptyDashboard.querySelector("a");
-  one(".panels").hidden = !visible.length;
+  one(".panels").hidden = !active;
+  if (!active) for (const card of cards) {
+    card.classList.remove("selected");
+    card.querySelector(".chartLink").setAttribute("aria-current","false");
+    card.querySelector(".row:last-child a").textContent = "Show chart";
+  }
   one("#challenges h2").textContent = "Challenges · " + visible.length;
   counts[0].textContent = n;
   counts[1].textContent = visible.length;
@@ -631,8 +737,13 @@ function update(renderChart = true) {
   counts[3].textContent = visible.filter(
     (c) => c.dataset.improved === "true",
   ).length;
+  const keepPanel = preserveSelection && active?.classList.contains("selected");
+  if (active && picked === active && !browse) {
+    const heading=document.getElementById("panel-"+active.dataset.id).content.querySelector("h2");
+    document.title = text(heading) + " · AptLLM";
+  }
   if (!active) clearResults();
-  if (!active || browse || !renderChart) return;
+  if (!active || browse || !renderChart || keepPanel) return;
   for (const c of cards) {
     c.classList.toggle("selected", c === active);
     c.querySelector(".chartLink").setAttribute(
@@ -707,12 +818,15 @@ one("#projectDirectory .directorySummary a").onclick = () => {
 for (const form of all(".discover form,.filters form")) {
   form.onsubmit = (event) => {
     event.preventDefault();
-    update();
+    update(true,true);
   };
-  form.oninput = update;
+  form.oninput = () => update(true,true);
 }
 function route() {
-  if (chartId() && !one("#dashboard").hidden && !one(".panels").hidden && inspectPoint()) return;
+  const target = chartRoute();
+  if (narrow?.matches && location.hash.startsWith("#explore")) topics.open=false;
+  if (target.card && !one("#dashboard").hidden && !one(".panels").hidden && inspectPoint()) return;
+  applyChoices(location.hash.startsWith("#explore") ? location.hash.split("?")[1] : "");
   // Preserve a search when sorting or changing topics within Explore.
   if (!location.hash.startsWith("#explore") || one("#explore").hidden)
     one("#explore input[type=search]").value = "";
@@ -721,15 +835,25 @@ function route() {
     one(".filters select").value = "";
     one(".filters input[type=search]").value = "";
   }
-  if (chartId()) {
+  if (target.error || chartId()) {
     one(".filters input[type=search]").value = "";
     one(".filters select").value = "";
   }
   update();
-  if (location.hash === "#start") one("#start").scrollIntoView();
+  if (target.error) {
+    chartMessage.focus({preventScroll:true});
+    chartMessage.scrollIntoView({block:"nearest"});
+  } else if (location.hash === "#start") one("#start").scrollIntoView();
   else if (chartId()) {
     if (inspectPoint()) return;
     const panel = one("#progress");
+    const step = panel.querySelectorAll(".replaySteps")[stepNames.indexOf(target.step)];
+    if (step) {
+      step.open = true;
+      step.querySelector("summary").focus({preventScroll:true});
+      step.scrollIntoView({block:"start"});
+      return;
+    }
     panel.setAttribute("tabindex","-1");
     panel.focus({preventScroll:true});
     panel.scrollIntoView({ block: "start" });
@@ -745,6 +869,13 @@ window.addEventListener("pageshow", event => {
       if (point.isConnected && document.activeElement === point)
         point.closest(".plotFrame").scrollIntoView({ block: "nearest" });
     });
+});
+// The browser will not emit hashchange when the user follows the same link
+// after filtering or closing the instructions. Restore the intended result.
+document.addEventListener("click",event=>{
+  if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link=event.target.closest('a[href^="#chart/"]');
+  if (link && link.getAttribute("href")===location.hash && !link.closest(".plot,.scoreTable")) route();
 });
 window.addEventListener("hashchange", route);
 route();

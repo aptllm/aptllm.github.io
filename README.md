@@ -4,6 +4,42 @@
 
 This static site introduces reproducible experiments. Start with the [project directory](https://aptllm.com/#projects) or [add a benchmark](https://github.com/aptllm/aptllm-cli). Local evaluation is open to everyone. [Hosted workspaces](https://app.aptllm.com/) are in free open beta. Sign in with GitHub to connect a repository.
 
+## Plan a team review
+
+[For teams](./teams/) builds a local dry run. Direct links use only public replay IDs. Project names, revisions and thresholds from a custom plan stay in the browser. Verify the `validator` flag against the manifest’s separate `validate` step when refreshing each entry in `tools/replays.json`. Render the dashboard, planner, agent page, review and task catalog together. The combined review step requires a CLI whose `aptllm review --help` lists `--reproduce`. Verify that release before publishing these pages.
+
+## Read two reviews offline
+
+Download [the review reader](./review/reader.html) and open it in a current browser. Choose the unmodified JSON from a completed `aptllm review`. Add a repeat to see differences for the same edit and plan. A blocked result can match exactly. Keep the project files, environment and original test output for independent review.
+
+The reader accepts `aptllm-review-v1` files up to 512 KiB, with at most 256 guards and 128 characters per guard name. It checks phase and measurement fingerprints and recalculates gain, thresholds, guards and the reported outcome. A skipped confirmation omits the confirmation plan. The reader cannot reconstruct the entire plan in that case. These checks establish consistency only. They cannot establish authorship or whether the runs happened. Do not trust or run commands from an unreviewed file.
+
+Keep the HTML self-contained. Its content policy denies connections, and the reader uses no remote assets or storage. Edit the single script and style in place. Run the dashboard renderer to regenerate their content hashes, then check the downloaded file offline. A test fails when the content policy is out of date.
+
+## Inspect a recorded edit
+
+The six [Runner replays](https://aptllm.com/#explore) each include the exact policy and a separate review file. Open a chart and expand its inspection section. The review compares the selected edit with the original in three development pairs and one confirmation pair. This historical revision has no separate validator. A guard failure can block a lower primary score.
+
+[Extra pairs](review/follow-up.json) records 20 more comparisons each for cache, coverage and refinement. They measure sensitivity to the seed offset. The cache policy passed one confirmation pair, yet won only 10 of 20 extra groups. Its mean score fell just 0.05%. Keep these measurements separate from the review verdict and avoid treating extra groups as independent confirmation.
+
+To reproduce the extra groups in a disposable checkout of the stated revision, verify `sourceSha256` on `source` before applying the one `substitute` replacement. Use Bun 1.4.4 for cache or Rust 1.101.0 with `--edition=2024 -O` for the native evaluator. Pass the numeric offset as the third argument to `run("cache", policy, offset)` or the last argument to the native evaluator. Check both `original` and `proposed` at offsets zero and `offsetStep` against `development` and `confirmation`. Then compare groups 2 through 21 at `group × offsetStep`. Each pair lists original and edit in order. Compute the mean change from the two column means. Keep the original evaluator and benchmark definition untouched.
+
+Check [the file hashes](tools/reviewed.json) against the inspected downloads before updating a replay. Include line endings. Run `node tools/check.cjs` with the dashboard dependencies to check the links, receipt values, guard outcomes and extra results.
+
+## Maintain a repeatable decision
+
+[Agent briefs](./agents/) and [the task catalog](./agents/tasks.json) use the same approved source records. Each brief starts with read-only inspection or asks permission for one edit. Review revision, editable path, validators, confirmation fingerprint, tools and total measurements when updating a record. Keep account details and revocable reports out of static files.
+
+[The compression review](./review/) uses a fixed public revision, the first proposal from its checked-in generator and the unmodified result from a local CLI review. The JSON proposal includes its final line break. Rebuild the evidence from a clean checkout when these pins change. Inspect the source first. Use the public proposer with attempt 1 and the committed policy as the parent candidate. Save its returned candidate bytes exactly. Review three development pairs and one conditional confirmation. Repeat the decision in a second checkout before updating the receipt and its digest in `tools/decision.cjs`. Verify the outcome, download bytes, environment notes, chart and help text. The renderer stops on a mismatched record.
+
+When a new reviewed dashboard export is available, run `node tools/render.cjs PATH_TO_EXPORT` from the repository root with the same `NODE_PATH` as the checks below. Run it twice and confirm the second pass has no diff. Run `node tools/check.cjs` with that same environment before publication.
+
+## Public link previews
+
+The four entry pages have stable URLs and separate 1200 × 630 preview images. Keep them independent of visitors, filters and revocable reports. The artwork uses the local logo, licensed fonts and the same fixed evidence as the pages. Check the wording alongside the source measurements and inspect all four images when updating the public examples.
+
+For an artwork change, make `playwright-core` 1.66.0 and its matching Chromium available to Node through a separate tools directory. Run `node tools/links.cjs` from this root. It runs offline and writes `share/*.png`. Then run the dashboard renderer to update the metadata. The normal site checks read the committed images and need only jsdom.
+
 ## Preview and publish
 
 Run `python3 -m http.server 8080 --bind 127.0.0.1` here and open http://127.0.0.1:8080/. Check the quickstart, favicon and brand download. Keep the links in `index.html` and `llms.txt` consistent with the [project directory](https://github.com/aptllm/.github/blob/main/projects.json).
@@ -16,7 +52,7 @@ The dashboard combines a reviewed public snapshot in [projects.json](projects.js
 
 Public feed requests omit credentials, bypass caches and send no referrer. A failed refresh clears shared entries and keeps the reviewed snapshot available. On a short, explicit rate limit, the page waits at least the requested time and spreads retries across several seconds. It tries once more while the view is still active. A longer wait, a second limit or a network failure offers a manual retry. The two feeds have independent wait times.
 
-Never copy revocable entries into static files. Project and organization links use local directory routes so they work independently of app deployments. Enable the separate chart history feed by adding `data-public-results` to the root HTML element only after verifying anonymous access, CORS and withdrawal on the live app. When enabled, a separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot.
+Never copy revocable entries into static files. Project and organization links use local directory routes so they work independently of app deployments. Enable the separate chart history feed by adding `data-public-results` to the root HTML element only after verifying anonymous access, CORS and withdrawal on the live app. When enabled, a separate view checks for explicitly shared repository reports on chart selection and every minute while visible. It omits credentials and clears results on withdrawal or failure. Each project points to a public revision. Use a pull request number for drafts. Leave challenges empty for reporting proposals without a manifest. Check the PR state again when refreshing the snapshot. For a merged repository benchmark, clear the draft, pin the merged revision and use `measurementGuide` for the reviewed guide path at that revision. Leave challenges empty until actual measurements are approved.
 
 Scores start with the development baseline at index zero. Record the actual candidate index from the experiment in `selectedAttempt`. Never infer selection from the last or best point. For a full lower-is-better search, append each measured proposal in order. For a paired comparison append only the candidate. Keep confirmation scores in their own base/candidate pair. Record a failed guard or inconclusive result even if the development minimum improved. Publish only approved measurements. Omit local paths, raw journals, private repository details and unpublished patches.
 

@@ -276,8 +276,9 @@
     "name": "TurboMCP",
     "repository": "Epistates/turbomcp",
     "description": "Dispatch and codec instruction counts",
-    "revision": "37bf01837ddfe89a0c6cd6b9a1bd90c1ab3e7740",
-    "draft": 156,
+    "revision": "9244dc5e9d3d18c4a67075738fbed4aa89ee91d7",
+    "draft": null,
+    "measurementGuide": "docs/INSTRUCTION_REPORT.md",
     "challenges": [],
     "topics": [
       "Developer tools",

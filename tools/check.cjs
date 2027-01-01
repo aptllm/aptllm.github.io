@@ -2,13 +2,19 @@
 const { JSDOM } = require("jsdom");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
+const publicFiles=require("./public-files.cjs");
+const materials=["index.html","projects.json","llms.txt","agents/index.html","agents/tasks.json","teams/index.html","review/index.html","review/reader.html",...Object.keys(require("./measures.cjs").materials(read))];
+publicFiles(Object.fromEntries(materials.map(name=>[name,read(name)])));
+for(const indicator of ["http://localhost/","[object Object]","ghp_"+"x".repeat(25),["Authorization:", "Bearer", "x".repeat(20)].join(" ")]) {
+  assert.throws(()=>publicFiles({"index.html":"ok","nested/result.json":indicator}),/nested\/result\.json/);
+}
 const projects = JSON.parse(read("projects.json"));
 assert(read("llms.txt").includes("[CLI 0.14.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.1)"));
 assert.match(read("llms.txt"), /check --validate/);
 for (const args of ["guide","check","baseline","compare --base HEAD --repeat 3 --progress --dry-run","compare --base HEAD --confirm --dry-run"])
   assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
 assert.doesNotMatch(read("llms.txt"), /compare --base HEAD --(?:dry-run|repeat 3 --progress --expect-benchmark)/);
-for (const item of ["--manifest-only --dry-run","--strategy","planFingerprint",
+for (const item of ["exit status","each pair","confirmation.guards","--manifest-only --dry-run","--strategy","planFingerprint",
     "failed hypotheses","challenge NAME guide","independent histories","plan.argv","plan.command","--expect-plan","--reject-for EDITABLE FILE"]) assert(read("llms.txt").includes(item));
 const { window: w } = new JSDOM(read("index.html"), {
   url: "https://example.test",
@@ -20,7 +26,7 @@ const all = (s) => Array.from(w.document.querySelectorAll(s));
 const one = (s) => w.document.querySelector(s);
 assert.equal(one("header a.primary").href, "https://app.aptllm.com/");
 assert.match(one("header").textContent, /Open beta/);
-assert.equal(one("#dashboard h1").textContent, "Turn a benchmark into a pull request.");
+assert.equal(one("#dashboard h1").textContent, "Find changes worth merging.");
 const starter = () => one("#tryChallenge");
 const fallback = "#chart/aptllm-runner-search";
 assert.equal(starter().getAttribute("href"), fallback);
@@ -29,8 +35,8 @@ assert.equal(one("#addBenchmark").href, "https://app.aptllm.com/configure#benchm
 assert.equal(one("#addBenchmark").textContent,"Add my benchmark");
 assert.match(one(".purpose").textContent, /no account/i);
 assert.match(one(".purpose").textContent, /developers and coding agents/);
-assert.match(one(".featuredChange").textContent, /Epichord replay · 39.56% fewer heap bytes requested/);
-assert.equal(one(".featuredChange").hash,"#chart/epichord-resample");
+assert.match(one(".finding").textContent, /39.56% fewer heap bytes requested/);
+assert.equal(one(".finding .storyLink").hash,"#chart/epichord-resample");
 assert.equal(one("#progress .performance b").textContent,"39.56% better");
 assert(one('a[href="https://github.com/aptllm/aptllm-cli#publish-from-github"]'));
 assert.equal(one(".topicLinks"), null);
@@ -104,6 +110,9 @@ function go(hash) {
   w.history.replaceState(null, "", hash);
   w.dispatchEvent(new w.Event("hashchange"));
 }
+require("./test-measures.cjs")({read,go,one,projects});
+require("./test-product.cjs")({w,one,all,go,projects});
+require("./test-links.cjs")(read);
 const ids = all("[id]").map((el) => el.id);
 assert.equal(new Set(ids).size, ids.length);
 const entries = () => all(".projectEntry:not([hidden])");
@@ -139,6 +148,14 @@ for (const project of projects) {
     project.draft ? base + "/pull/" + project.draft : undefined,
   );
   assert(card.querySelector('a[href="' + base + '/pulls"]'));
+  if (project.repository === "Epistates/turbomcp") {
+    assert.equal(project.draft, null);
+    assert.equal(project.revision, "9244dc5e9d3d18c4a67075738fbed4aa89ee91d7");
+    assert.equal(project.measurementGuide, "docs/INSTRUCTION_REPORT.md");
+    const guide = base + "/blob/" + project.revision + "/" + project.measurementGuide;
+    assert(card.querySelector('a[href="' + guide + '"]'));
+    assert(!card.textContent.includes("Draft revision"));
+  }
   const links = Array.from(card.querySelectorAll("li a"));
   assert.equal(links.length, project.challenges.length);
   for (const link of links) {
@@ -174,6 +191,13 @@ for (const project of projects) {
     assert.equal(one("#progress .row > a").textContent.trim(),"View source");
     assert.deepEqual(all("#progress .replaySteps > summary").map(el=>el.textContent),
       ["Reproduce","Give to my agent","Bring a solver"]);
+    const crumbs = all("#progress .replaySteps > summary + .stepContext");
+    assert.equal(crumbs.length,3,"Each instruction link identifies its task and requirements");
+    for(const crumb of crumbs){
+      assert.equal(crumb.querySelector("a").hash, "#chart/"+one(".challenge.selected").dataset.id);
+      assert(crumb.textContent.includes(c.id));
+      assert.match(crumb.textContent,/Node\.js 24\+.*(?:Bun|Rust)/);
+    }
     const solver = one("#progress .solverSteps");
     assert.match(solver.textContent, /External search/);
     assert.match(solver.textContent, /independent histories/);
@@ -182,7 +206,7 @@ for (const project of projects) {
     if (pin.confirmationCommand) {
       assert.match(solver.textContent,/--bounds/);
       assert.match(solver.textContent,/numeric/);
-      assert.equal(solver.querySelector("a").href,"https://github.com/aptllm/aptllm-runner#readme");
+      assert.equal(solver.querySelector('a[href^="https://"]').href,"https://github.com/aptllm/aptllm-runner#readme");
     }
     const facts=one("#progress .replayFacts").textContent;
     assert(facts.includes(pin.solution));
@@ -199,10 +223,16 @@ for (const project of projects) {
     assert(prompt.includes("three pairs"));
     assert(prompt.includes("Read only"));
     if(pin.confirmationCommand) {
-      assert(prompt.includes(pin.confirmationCommand));
-      assert.equal(one('#progress [aria-label="Copy confirmation"]').previousElementSibling.textContent, pin.confirmationCommand);
+      const confirmation = "aptllm --challenge " + c.id + " compare --base HEAD --confirm --dry-run --expect-benchmark " + pin.benchmark + " --expect-confirmation " + pin.confirmationFingerprint;
+      assert(prompt.includes(confirmation));
+      assert(!prompt.includes(pin.confirmationCommand));
+      assert(prompt.indexOf(confirmation) > prompt.indexOf("--repeat 3"));
+      assert.equal(one('#progress [aria-label="Copy confirmation preview"]').previousElementSibling.textContent, confirmation);
+      assert.match(one("#progress .replaySteps").textContent, /one pair/);
       assert.match(prompt, /held-out/);
     } else {
+      assert(!prompt.includes("--confirm"));
+      assert(!all('#progress [aria-label="Copy confirmation preview"]').length);
       assert.match(prompt, /production caller/);
       assert.match(prompt, /failing test/);
     }
@@ -213,8 +243,9 @@ for (const project of projects) {
     const expected = " --expect-benchmark " + pin.benchmark;
     const cli = "aptllm --challenge " + c.id + " ";
     assert.equal(localCommand("manifest check"), cli + "check" + expected);
-    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(4).fill(pin.benchmark));
-    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,4);
+    const pinnedCount = pin.confirmationCommand ? 5 : 4;
+    assert.deepEqual(all("#progress .copyLine .cliFingerprint").map(el=>el.textContent), Array(pinnedCount).fill(pin.benchmark).concat(pin.confirmationFingerprint ?? []));
+    assert.equal(all("#progress .cliOption").filter(el=>el.textContent==="--expect-benchmark").length,pinnedCount);
     assert.equal(localCommand("edit comparison"), cli + "compare --base HEAD --repeat 3 --progress" + expected);
     assert(prompt.includes(localCommand("manifest check")));
     const preview = localCommand("comparison preview");
@@ -222,7 +253,7 @@ for (const project of projects) {
     assert.equal(preview.replace(" --dry-run",""), localCommand("edit comparison"));
     assert(prompt.includes(preview));
     assert(!prompt.includes(localCommand("edit comparison")));
-    for (const part of ["plan.argv", "--expect-plan", "planFingerprint"]) assert(prompt.includes(part));
+    for (const part of ["plan.argv", "--expect-plan", "planFingerprint", "exit status", "each pair", "confirmation.guards"]) assert(prompt.includes(part));
     assert.match(one("#progress .replaySteps").textContent, /--dry-run.*plan\.command/);
     assert(prompt.includes(localCommand("measurement")));
     assert.match(one("#progress .replaySteps").textContent, /CLI 0\.14\.0/);
@@ -625,4 +656,177 @@ async function checkCopy() {
   console.log("Verified exact copy, late clipboard replies and manual selection.");
 }
 
-checkActivity().then(checkResults).then(checkDirectory).then(checkRecovery).then(checkCopy).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
+checkActivity().then(checkResults).then(checkDirectory).then(checkRecovery).then(checkCopy).then(checkTeams).then(()=>require("./test-agents.cjs")(read)).then(()=>require("./test-review.cjs")(read)).then(()=>require("./test-reader.cjs")(read)).finally(() => w.close()).catch(error => { console.error(error); process.exitCode = 1; });
+async function checkTeams() {
+  assert.equal(w.document.querySelectorAll('header nav a[href="/teams/"]').length, 1);
+  const {window: team} = new JSDOM(read("teams/index.html"), {runScripts:"outside-only", url:"https://aptllm.com/teams/"});
+  try {
+    const byId = id => team.document.getElementById(id);
+    assert.equal(team.document.querySelectorAll("form,iframe,script[src^=http]").length,0);
+    team.eval(read("teams/teams.js"));
+    const change = (id,value) => {
+      const field=byId(id);
+      if(typeof value==="boolean") field.checked=value;
+      else field.value=value;
+      field.dispatchEvent(new team.Event("input",{bubbles:true}));
+    };
+    const cmd=()=>byId("command").textContent;
+    assert.equal(cmd(),"");
+    assert(byId("copy").disabled);
+    assert(byId("repair"),"Preview needs a way back to the first field");
+    assert(byId("budgetCount").hidden && byId("timing").hidden);
+    assert.equal(byId("repair").textContent,"Enter a challenge");
+    byId("repair").click();
+    assert.equal(team.document.activeElement,byId("challenge"));
+    const dataUse=byId("teamAccess");
+    assert.match(dataUse.textContent,/role change/i);
+    assert.match(dataUse.textContent,/Withdraw results/);
+    assert.match(dataUse.textContent,/delayed reports/i);
+    assert.match(dataUse.textContent,/backups/i);
+    assert(dataUse.querySelector('a[href="https://github.com/aptllm/feedback/security/advisories/new"]'));
+    change("challenge","search");
+    assert(byId("repair").hidden && !byId("budgetCount").hidden && byId("timing").hidden);
+    assert.equal(cmd(),"aptllm --challenge search compare --base HEAD --repeat 3 --progress --dry-run");
+    assert.equal(byId("budget").textContent,"6");
+    change("repeat","20");
+    assert.equal(byId("budget").textContent,"40");
+    change("mode","confirm");
+    assert.equal(cmd(),"aptllm --challenge search compare --base HEAD --confirm --dry-run");
+    assert.equal(byId("budget").textContent,"2");
+    assert(!byId("confirmationField").hidden);
+    change("confirmationPin","short");
+    assert.equal(cmd(),"");
+    assert(byId("copy").disabled);
+    change("confirmationPin","e".repeat(64));
+    assert(cmd().endsWith("--expect-confirmation "+"e".repeat(64)));
+    change("mode","develop");
+    assert(byId("confirmationField").hidden);
+    assert(!cmd().includes("--expect-confirmation"));
+    change("mode","review");
+    assert(cmd().endsWith("--expect-confirmation "+"e".repeat(64)));
+    change("confirmationPin","");
+    change("mode","review");
+    assert.equal(byId("budget").textContent,"42");
+    change("minimum","0.25");
+    change("pin","a".repeat(64));
+    change("base","b".repeat(40));
+    assert.equal(cmd(),"aptllm --challenge search review --base "+"b".repeat(40)+" --repeat 20 --min-gain 0.25 --require-validation --dry-run --expect-benchmark "+"a".repeat(64));
+    change("require",false);
+    assert.doesNotMatch(cmd(),/require-validation/);
+    for (const [id,value] of [["challenge","foo;true"],["challenge","-x"],["challenge","a".repeat(49)],["base","main"],["base","HEAD && exit"],["repeat","0"],["repeat","21"],["repeat","1.5"],["pin","short"],["minimum","1e999"],["minimum","-2"]]) {
+      const before=byId(id).value;
+      change(id,value);
+      assert.equal(cmd(),"");
+      assert.equal(byId("budget").textContent,"—");
+      assert(byId("copy").disabled);
+      assert.equal(byId(id).getAttribute("aria-invalid"),"true");
+      change(id,before);
+      assert.ok(cmd());
+    }
+    let unlock;
+    team.navigator.clipboard={writeText: value=>new Promise(resolve=>{assert.equal(value,cmd());unlock=resolve;})};
+    const pending=byId("copy").onclick();
+    change("challenge","next");
+    unlock();
+    await pending;
+    assert.doesNotMatch(byId("status").textContent,/copied/i);
+    delete team.navigator.clipboard;
+    await byId("copy").onclick();
+    assert.equal(team.getSelection().toString(),cmd());
+    assert.match(byId("status").textContent,/selected/i);
+    const saved=cmd();
+    const pins=JSON.parse(read("tools/replays.json"));
+    assert.equal(byId("source").options.length,1+Object.keys(pins).length);
+    const copied=[];
+    team.navigator.clipboard={writeText:async text=>copied.push(text)};
+    byId("repeat").value="4";
+    await byId("copy").onclick();
+    assert.equal(copied.length,0,"Restored settings need a new preview before copy");
+    assert.match(cmd(),/--repeat 4 /);
+    assert.match(byId("status").textContent,/changed/);
+    await byId("copy").onclick();
+    assert.deepEqual(copied,[cmd()]);
+    change("repeat","20");
+    byId("source").value=Object.keys(pins)[0];
+    await byId("copy").onclick();
+    assert.equal(copied.length,1);
+    assert.equal(byId("source").value,"");
+    assert.equal(byId("challenge").value,"next");
+    for(const [id,pin] of Object.entries(pins)){
+      change("source",id);
+      const chosen=byId("source").selectedOptions[0].dataset;
+      const name=chosen.challenge;
+      assert.equal(byId("base").value,pin.revision);
+      assert.equal(byId("pin").value,pin.benchmark);
+      assert.equal(byId("challenge").readOnly,true);
+      const locked=byId("locked");
+      assert(locked && !locked.hidden && !locked.open,"Show a compact list of pinned settings");
+      for(const key of ["base","challenge","pin","confirmationPin"]) assert(byId(key).closest("[hidden]"),key+" is fixed");
+      assert.equal(locked.querySelector("summary code").textContent,pin.revision.slice(0,7));
+      assert.equal(byId("lockedBase").textContent,pin.revision);
+      assert.equal(byId("lockedBenchmark").textContent,pin.benchmark);
+      assert.equal(byId("lockedConfirmation").textContent,pin.confirmationFingerprint??"None declared");
+      assert.equal(byId("noConfirmation").hidden,!!pin.confirmationCommand);
+      locked.open=true;
+      assert.equal(chosen.timeout,String(pin.timeoutMs));
+      assert(!byId("timing").hidden);
+      assert(byId("timing").textContent.includes(pin.timeoutMs/1000+" s per command"));
+      assert(byId("timing").textContent.includes(40*(pin.validator?2:1)*pin.timeoutMs/1000+" s combined"));
+      assert(byId("metric").textContent.includes(chosen.unit));
+      assert.equal(byId("mode").value,"develop");
+      assert.equal(byId("mode").options[2].disabled,!pin.confirmationCommand);
+      assert.equal(cmd(),"aptllm --challenge "+name+" compare --base "+pin.revision+" --repeat 20 --progress --dry-run --expect-benchmark "+pin.benchmark);
+      assert.ok(read("index.html").includes('/teams/#'+id+'"'));
+      if(pin.confirmationCommand){
+        change("mode","confirm");
+        assert.equal(byId("confirmationPin").value,pin.confirmationFingerprint);
+        assert(byId("confirmationPin").readOnly);
+        assert(cmd().endsWith("--expect-confirmation "+pin.confirmationFingerprint));
+        assert(cmd().includes("--expect-benchmark "+pin.benchmark));
+      }
+      if(pin.confirmationCommand && !pin.validator){
+        change("mode","review");
+        assert.equal(cmd(),"");
+        assert(byId("copy").disabled);
+        assert.match(byId("breakdown").textContent,/no separate validator/);
+        assert(byId("timing").hidden);
+        byId("repair").click();
+        assert.equal(team.document.activeElement,byId("require"));
+        assert(byId("require").checked);
+        change("require",false);
+        assert.match(cmd(),/ review --base /);
+        assert(cmd().endsWith("--expect-confirmation "+pin.confirmationFingerprint));
+      }
+    }
+    const ref=byId("source").value;
+    byId("pin").value="a".repeat(64);
+    byId("challenge").value="restored";
+    await byId("copy").onclick();
+    assert.equal(copied.length,1,"Never copy a restored project with mismatched fingerprints");
+    assert.equal(byId("pin").value,pins[ref].benchmark);
+    assert.notEqual(byId("challenge").value,"restored");
+    change("source","");
+    assert.equal(byId("challenge").readOnly,false);
+    assert(byId("locked").hidden && byId("noConfirmation").hidden);
+    assert.equal(byId("lockedBase").textContent,"");
+    for(const key of ["base","challenge","pin"]) assert(!byId(key).closest("[hidden]"));
+    assert(byId("timing").hidden && byId("metric").hidden);
+    assert.equal(byId("challenge").value,"next");
+    assert.equal(byId("pin").value,"a".repeat(64));
+    change("mode","review");
+    assert(byId("require").checked);
+    change("require",false);
+    assert.equal(cmd(),saved);
+    team.location.hash="#unknown";
+    team.dispatchEvent(new team.Event("hashchange"));
+    assert.equal(cmd(),"");
+    assert(byId("copy").disabled);
+    assert(!byId("missingSource").hidden);
+    byId("restoreCustom").click();
+    assert.equal(byId("challenge").value,"next");
+    assert(byId("missingSource").hidden);
+    assert(cmd().includes("--challenge next"));
+    assert(!team.location.href.includes("next"));
+    console.log("Verified team previews, budgets, all public pins, invalidation and manual selection.");
+  } finally { team.close(); }
+}

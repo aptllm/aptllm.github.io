@@ -1,0 +1,92 @@
+{
+  "schema": "aptllm-review-v1",
+  "challenge": "search",
+  "base": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+  "benchmark": "77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4",
+  "baseSha256": "a258edaf2a15a8214fb7b7ec377a80c88a086a12a645d9cbdd55c43ce7d2cabd",
+  "workingSha256": "00b040093bd53144ac8175c858b13ed4496304a17911c0d36e0b73c7c09d47b6",
+  "direction": "min",
+  "policy": {
+    "minimumGain": 0,
+    "requireValidation": false
+  },
+  "budget": {
+    "developmentPairs": 3,
+    "confirmationPairs": 1,
+    "maxMeasurements": 8,
+    "maxValidations": 0
+  },
+  "confirmationFingerprint": "b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf",
+  "developmentFingerprint": "f23bc94d5f86812b12c5a4b7b6e57281f97e182cf3bcfc7cdbe5e316b5021690",
+  "resultFingerprint": "78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0",
+  "reproduce": {
+    "argv": [
+      "aptllm",
+      "--challenge",
+      "search",
+      "--expect-benchmark",
+      "77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4",
+      "review",
+      "--base",
+      "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+      "--repeat",
+      "3",
+      "--min-gain",
+      "0",
+      "--expect-confirmation",
+      "b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf",
+      "--reproduce",
+      "f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061.f23bc94d5f86812b12c5a4b7b6e57281f97e182cf3bcfc7cdbe5e316b5021690.78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0",
+      "--dry-run"
+    ],
+    "command": "aptllm --challenge search --expect-benchmark 77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4 review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf --reproduce f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061.f23bc94d5f86812b12c5a4b7b6e57281f97e182cf3bcfc7cdbe5e316b5021690.78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0 --dry-run"
+  },
+  "outcome": "blocked",
+  "validation": "undeclared",
+  "warningCount": 0,
+  "planFingerprint": "f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061",
+  "development": {
+    "state": "passed",
+    "validation": "undeclared",
+    "planFingerprint": "e77549ed57011de5eae416097e833d81c504c9d944d3f068f71bda6dd4e5b931",
+    "pairs": [
+      {
+        "base": 2439,
+        "working": 2372.125,
+        "gain": 66.875,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 2439,
+        "working": 2372.125,
+        "gain": 66.875,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 2439,
+        "working": 2372.125,
+        "gain": 66.875,
+        "losses": [],
+        "guards": []
+      }
+    ]
+  },
+  "confirmation": {
+    "state": "blocked",
+    "validation": "undeclared",
+    "planFingerprint": "031e1488a4f6155f6b76e1b6f3ee2ddb9b41cd05f1825da2af03090359a1d985",
+    "pairs": [
+      {
+        "base": 2494,
+        "working": 2506.6875,
+        "gain": -12.6875,
+        "reason": "regressed",
+        "losses": [],
+        "guards": []
+      }
+    ]
+  },
+  "markdown": "### Local review · search · blocked\n\nLower scores win. Required gain per pair ≥ 0 with strict improvement. Validation undeclared.\n\n| Pair | Base | Edit | Gain | Decision |\n| --- | ---: | ---: | ---: | --- |\n| Development 1 | 2439 | 2372.125 | 66.875 | Passed |\n| Development 2 | 2439 | 2372.125 | 66.875 | Passed |\n| Development 3 | 2439 | 2372.125 | 66.875 | Passed |\n| Confirmation 1 | 2494 | 2506.6875 | -12.6875 | regressed |\n\nNo validator declared. Verify correctness with the project tests.\n\nBase commit `e240010a2e6d7b4f714890b9a50b813b24399e0f`\n\nBenchmark `77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4`\n\nBase solution `a258edaf2a15a8214fb7b7ec377a80c88a086a12a645d9cbdd55c43ce7d2cabd`\n\nEdited solution `00b040093bd53144ac8175c858b13ed4496304a17911c0d36e0b73c7c09d47b6`\n\nConfirmation rules `b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf`\n\nReview plan `f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061`\n\nMeasurements `78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0`\n\n#### Reproduce locally\n\nCheck out the same edit and inspect the project code. Preview the exact review without running the evaluator.\n\n```sh\naptllm --challenge search --expect-benchmark 77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4 review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf --reproduce f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061.f23bc94d5f86812b12c5a4b7b6e57281f97e182cf3bcfc7cdbe5e316b5021690.78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0 --dry-run\n```\n\nCheck the plan and budget before running `plan.command` in a trusted environment without secrets. Check the exit status, `outcome` and `reproduction.state`.\n\nLocal measurements only. Check the diff, environment and test coverage before accepting a change."
+}

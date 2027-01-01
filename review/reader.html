@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'none'; style-src 'sha256-LFKjWK8XiWNcS618Dj9HzeExzn8kGTZkKXXdcwi9mWs='; script-src 'sha256-oXoUta6ENvYeXQKaD5IEmJYGdrPQvQdRwi7HWjuSqbI='">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Local review · AptLLM</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --ink: #101d30;
+        --dim: #435770;
+        --teal: #006758;
+        --line: #d9e3e9;
+        --paper: #f6f9fb;
+        --warm: #8d3e0d;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 0 60px;
+        width: min(1120px, 91%);
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      header,
+      .files {
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 18px 0;
+      }
+      .brand {
+        font-size: 23px;
+        letter-spacing: -0.045em;
+        font-weight: 700;
+      }
+      .brand svg {
+        display: inline-block;
+        vertical-align: -5px;
+        margin-right: 8px;
+      }
+      .eyebrow,
+      header span {
+        font: 600 12px/1.5 var(--mono);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.17;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(32px, 4.6vw, 60px);
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: clamp(24px, 3vw, 36px);
+      }
+      h3 {
+        font-size: 21px;
+      }
+      p {
+        color: var(--dim);
+        max-width: 70ch;
+        margin-top: 10px;
+      }
+      .intro {
+        margin: clamp(28px, 4vw, 55px) 0 25px;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.92em;
+      }
+      .files {
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      button,
+      .file {
+        position: relative;
+        background: white;
+        color: var(--ink);
+        border-radius: 9px;
+        border: 1px solid #92a7ba;
+        padding: 12px 18px;
+        display: inline-block;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button {
+        font:
+          600 15px/1.4 Arial,
+          sans-serif;
+      }
+      .file {
+        font-size: 15px;
+        font-weight: 620;
+        line-height: 1.4;
+      }
+      #load {
+        color: white;
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      #load:hover,
+      .file:hover,
+      button:enabled:hover {
+        background: var(--teal);
+        color: white;
+        border-color: var(--teal);
+      }
+      button:disabled,
+      .file:has(input:disabled) {
+        color: #536880;
+        background: transparent;
+        border: 1px solid var(--line);
+        cursor: default;
+      }
+      .file input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+      .file:focus-within,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #1763bc;
+        outline-offset: 4px;
+      }
+      h2[tabindex="-1"]:focus-visible {
+        outline: none;
+      }
+      main:has(#result:not([hidden])) .intro {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        margin: 0;
+      }
+      main:has(#result:not([hidden])) .intro p,
+      main:has(#result:not([hidden])) .intro .eyebrow {
+        display: none;
+      }
+      main:has(#result:not([hidden])) .files {
+        margin-top: 20px;
+      }
+      main:has(#result:not([hidden])) .overview {
+        padding-block: 22px;
+      }
+      #comparison:not(:empty) + #result .overview .eyebrow::before {
+        content: "First run  /  ";
+      }
+      .notice {
+        font-size: 14px;
+        max-width: 82ch;
+      }
+      #message:not(:empty) {
+        margin-top: 18px;
+        padding: 14px 18px;
+        background: #fff1df;
+        color: #773505;
+        border-left: 4px solid #b05e2e;
+      }
+      #guide {
+        margin-top: 38px;
+      }
+      .columns,
+      .checks {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+      }
+      article,
+      .box {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: clamp(18px, 2.4vw, 29px);
+        background: white;
+      }
+      article h2 {
+        margin-top: 11px;
+        font-size: 22px;
+      }
+      article p,
+      .sub {
+        font-size: 15px;
+      }
+      #result:not([hidden]),
+      #comparison:not(:empty) {
+        margin-top: 26px;
+      }
+      .overview {
+        color: #f7fcff;
+        border-radius: 16px;
+        padding: clamp(19px, 2.6vw, 34px);
+        background: linear-gradient(110deg, #101d31, #10353b);
+      }
+      .overview .eyebrow {
+        color: #94ffe3;
+      }
+      .overview h2 {
+        margin-top: 13px;
+        letter-spacing: -0.03em;
+      }
+      .overview p {
+        color: #deebf7;
+        max-width: 85ch;
+      }
+      .overview .caution {
+        color: #ffd4a3;
+      }
+      .checks {
+        margin-top: 22px;
+        padding-top: 17px;
+        border-top: 1px solid #508482;
+        gap: 18px;
+      }
+      .checks span {
+        display: block;
+        font-size: 14px;
+        color: #c6dfe2;
+      }
+      .checks strong {
+        display: block;
+        font-size: clamp(21px, 2.2vw, 27px);
+        letter-spacing: -0.025em;
+        font-weight: 620;
+        font-variant-numeric: tabular-nums;
+      }
+      .box {
+        margin-top: 15px;
+      }
+      .box h2 {
+        font-size: clamp(21px, 2.55vw, 28px);
+      }
+      .box p {
+        max-width: 88ch;
+      }
+      .good {
+        color: var(--teal);
+      }
+      .stop {
+        color: var(--warm);
+      }
+      .chip {
+        display: inline-block;
+        font-size: 14px;
+        line-height: 1.45;
+        font-weight: 650;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 19px;
+        table-layout: fixed;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 11px 10px;
+        text-align: right;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+      }
+      th:first-child,
+      td:last-child,
+      th:last-child {
+        text-align: left;
+      }
+      thead th {
+        color: var(--dim);
+        font-size: 13px;
+        background: var(--paper);
+      }
+      td:last-child,
+      thead th:last-child {
+        width: 26%;
+      }
+      td small {
+        display: block;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      td b {
+        font-weight: 620;
+      }
+      meter {
+        width: 100%;
+        max-width: 130px;
+        height: 8px;
+        display: block;
+        margin: 6px 0 2px auto;
+        accent-color: #117968;
+      }
+      meter::-webkit-meter-bar {
+        background: #e4ecef;
+        border: none;
+        border-radius: 4px;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #168473;
+      }
+      meter.negative::-webkit-meter-optimum-value {
+        background: #c16a2f;
+      }
+      meter::-moz-meter-bar {
+        background: #168473;
+      }
+      meter.negative::-moz-meter-bar {
+        background: #c16a2f;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 620;
+        padding: 8px 0;
+        color: var(--teal);
+      }
+      dt {
+        font-size: 14px;
+        margin-top: 15px;
+        font-weight: 620;
+      }
+      dd {
+        margin: 2px 0 0;
+        font: 13px/1.6 var(--mono);
+        user-select: all;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin: 35px 0 0;
+        padding-top: 13px;
+      }
+      @media screen and (max-width: 740px) {
+        .columns {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .files {
+          gap: 9px;
+        }
+        .checks {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 13px 25px;
+        }
+        .box {
+          padding: 18px;
+        }
+        table,
+        tbody,
+        tr {
+          display: block;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(50%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+        tr {
+          margin-top: 12px;
+          padding-top: 10px;
+          border-top: 1px solid var(--line);
+        }
+        tr > * {
+          border: none;
+          padding: 4px 0;
+          text-align: left;
+        }
+        tbody th {
+          display: block;
+          font-size: 16px;
+        }
+        td,
+        td:last-child {
+          display: grid;
+          grid-template-columns: 34% minmax(0, 1fr);
+          width: 100%;
+          text-align: right;
+          gap: 6px;
+        }
+        td:before {
+          content: attr(data-label);
+          color: var(--dim);
+          font-size: 13px;
+          text-align: left;
+        }
+        td > * {
+          grid-column: 2;
+        }
+        meter {
+          height: 10px;
+          margin-top: 0;
+        }
+      }
+      @media screen and (max-width: 480px) {
+        header {
+          gap: 7px;
+        }
+        header span {
+          font-size: 11px;
+        }
+        .files {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        #load {
+          grid-column: 1/-1;
+        }
+        .file {
+          text-align: center;
+        }
+        .file,
+        button {
+          padding: 12px;
+        }
+      }
+      @media print {
+        @page {
+          margin: 14mm;
+        }
+        body {
+          width: 100%;
+          font-size: 11pt;
+        }
+        .intro,
+        .files,
+        #message,
+        .notice,
+        #guide {
+          display: none;
+        }
+        .overview,
+        .overview p,
+        .overview span,
+        .overview .eyebrow,
+        .overview .caution {
+          background: white;
+          color: black;
+        }
+        .overview,
+        .checks {
+          border: 1px solid #888;
+          padding: 12px;
+        }
+        .overview,
+        .box,
+        tr {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 548 548"
+          width="27"
+          height="27"
+          aria-hidden="true"
+        >
+          <path
+            fill="#00D9B0"
+            fill-rule="evenodd"
+            transform="translate(0 58)"
+            d="M0 432 198 0H254L452 432H396A126 126 0 0 0 152 432H96L226 148.364 254 209.455 211 303.273A171 171 0 0 1 337 303.273L226 61.091 56 432Z M294 0H350L548 432H492Z"
+          /></svg
+        >AptLLM</strong
+      ><span>Offline review</span>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="eyebrow">Local results</div>
+        <h1>Did the change hold up?</h1>
+        <p>
+          Open the JSON from <code>aptllm review</code> to inspect every pair.
+          Add a second run to compare the same edit under the same rules.
+        </p>
+      </div>
+      <noscript>Enable JavaScript in this file to read a review.</noscript>
+      <div class="files">
+        <label id="load" class="file"
+          ><input
+            type="file"
+            id="first"
+            accept=".json,application/json"
+            autocomplete="off"
+            disabled
+          />Open review JSON</label
+        >
+        <label class="file"
+          ><input
+            type="file"
+            id="second"
+            accept=".json,application/json"
+            autocomplete="off"
+            disabled
+          />Compare a repeat</label
+        >
+        <button type="button" id="clear" disabled>Clear</button>
+      </div>
+      <p class="notice">
+        This reader opens files locally without sending or saving their
+        contents. Limit of 512 KiB per file.
+      </p>
+      <div id="message" role="alert"></div>
+      <section id="guide" class="columns" aria-label="How to review">
+        <article>
+          <span class="eyebrow">01 / Select</span>
+          <h2>Use a completed run</h2>
+          <p>
+            Choose the original <code>aptllm-review-v1</code> file. Keep the
+            full JSON, including blocked results. A dry run describes a plan and
+            has no measurements.
+          </p>
+        </article>
+        <article>
+          <span class="eyebrow">02 / Inspect</span>
+          <h2>Read every pair</h2>
+          <p>
+            Look for lost criteria, failed tests and missed thresholds. When
+            development fails, the CLI leaves confirmation unused.
+          </p>
+        </article>
+        <article>
+          <span class="eyebrow">03 / Compare</span>
+          <h2>Check a repeat</h2>
+          <p>
+            Open the result from a second run. Matching a blocked result
+            confirms the reason to stop. A match alone cannot prove independent
+            execution.
+          </p>
+        </article>
+      </section>
+      <section id="comparison" aria-label="Repeat comparison"></section>
+      <section id="result" aria-label="First review" hidden></section>
+    </main>
+    <footer>
+      <p class="notice">
+        The reader checks consistency inside each file. It cannot authenticate
+        the author, the environment or the run. Review the source, tests and
+        actual caller before you decide to merge.
+      </p>
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const limit = 524288;
+        const element = (id) => document.getElementById(id);
+        const first = element("first"),
+          second = element("second"),
+          clear = element("clear");
+        const result = element("result"),
+          comparison = element("comparison"),
+          message = element("message");
+        const numbers = Number.isFinite,
+          hash = (s) => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
+        const direction = (d) => d === "min" || d === "max";
+        const bool = (b) => typeof b === "boolean";
+        const gain = (d, a, b) => (d === "min" ? a - b : b - a);
+        function requireValue(ok) {
+          if (!ok) throw new Error("Inconsistent record");
+        }
+        function shape(value, required, optional = []) {
+          requireValue(
+            value &&
+              typeof value === "object" &&
+              !Array.isArray(value) &&
+              required.every((k) => Object.hasOwn(value, k)) &&
+              Object.keys(value).every(
+                (k) => required.includes(k) || optional.includes(k),
+              ),
+          );
+        }
+        async function digest(...parts) {
+          const data = new TextEncoder().encode(JSON.stringify(parts));
+          const bytes = await crypto.subtle.digest("SHA-256", data);
+          return Array.from(new Uint8Array(bytes), (n) =>
+            n.toString(16).padStart(2, "0"),
+          ).join("");
+        }
+        function checkPair(p, review, confirm) {
+          shape(
+            p,
+            ["base", "working", "gain", "losses", "guards"],
+            ["reason", "metricsFingerprint"],
+          );
+          requireValue(
+            (p.base === null || numbers(p.base)) &&
+              (p.working === null || numbers(p.working)),
+          );
+          requireValue(
+            !Object.hasOwn(p, "metricsFingerprint") ||
+              hash(p.metricsFingerprint),
+          );
+          requireValue(
+            Array.isArray(p.losses) &&
+              p.losses.length <= 32 &&
+              p.losses.every(
+                (s) =>
+                  typeof s === "string" && /^[a-zA-Z][\w.-]{0,63}$/.test(s),
+              ) &&
+              new Set(p.losses).size === p.losses.length,
+          );
+          requireValue(
+            Array.isArray(p.guards) && p.guards.length <= (confirm ? 256 : 0),
+          );
+          const seen = new Set();
+          for (const g of p.guards) {
+            shape(g, [
+              "metric",
+              "base",
+              "working",
+              "direction",
+              "tolerance",
+              "passed",
+            ]);
+            requireValue(
+              typeof g.metric === "string" &&
+                /^[a-zA-Z][a-zA-Z0-9_]{0,127}$/.test(g.metric) &&
+                !seen.has(g.metric),
+            );
+            seen.add(g.metric);
+            requireValue(
+              direction(g.direction) &&
+                [g.base, g.working, g.tolerance].every(numbers) &&
+                g.tolerance >= 0,
+            );
+            const improvement = gain(g.direction, g.base, g.working);
+            requireValue(
+              numbers(improvement) && g.passed === improvement >= -g.tolerance,
+            );
+          }
+          if (p.base === null || p.working === null) {
+            requireValue(
+              p.reason === "invalid" &&
+                p.gain === null &&
+                p.guards.length === 0,
+            );
+            return;
+          }
+          const delta = gain(review.direction, p.base, p.working);
+          requireValue(numbers(delta) && delta === p.gain);
+          const expected = p.guards.some((g) => !g.passed)
+            ? "guard"
+            : p.losses.length
+              ? "criterion"
+              : delta === 0
+                ? "tied"
+                : delta < 0
+                  ? "regressed"
+                  : delta < review.policy.minimumGain
+                    ? "below-minimum"
+                    : undefined;
+          requireValue(expected === p.reason);
+        }
+        function checkPhase(phase, r, confirm, declared) {
+          shape(phase, ["state", "validation", "planFingerprint", "pairs"]);
+          requireValue(
+            hash(phase.planFingerprint) &&
+              Array.isArray(phase.pairs) &&
+              phase.pairs.length === (confirm ? 1 : r.budget.developmentPairs),
+          );
+          for (const p of phase.pairs) checkPair(p, r, confirm);
+          requireValue(
+            phase.state ===
+              (phase.pairs.some((p) => p.reason) ? "blocked" : "passed"),
+          );
+          requireValue(
+            declared
+              ? phase.validation === "passed" ||
+                  (phase.validation === "failed" &&
+                    phase.pairs.some((p) => p.reason === "invalid"))
+              : phase.validation === "undeclared",
+          );
+        }
+        async function parse(file) {
+          const bytes = await file.arrayBuffer();
+          requireValue(bytes.byteLength <= limit);
+          const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          const r = JSON.parse(text);
+          // A repeated property could change the interpretation of a record.
+          // Compare structural tokens outside strings before checking field types.
+          const keys = (s) =>
+            s.match(/"(?:[^"\\]|\\.)*"|:/g)?.filter((t) => t === ":").length;
+          requireValue(keys(text) === keys(JSON.stringify(r)));
+          shape(
+            r,
+            [
+              "schema",
+              "base",
+              "challenge",
+              "benchmark",
+              "baseSha256",
+              "workingSha256",
+              "direction",
+              "policy",
+              "budget",
+              "planFingerprint",
+              "developmentFingerprint",
+              "resultFingerprint",
+              "confirmationFingerprint",
+              "development",
+              "confirmation",
+              "outcome",
+              "validation",
+              "warningCount",
+            ],
+            ["markdown", "reproduce", "reproduction"],
+          );
+          requireValue(
+            r.schema === "aptllm-review-v1" &&
+              direction(r.direction) &&
+              typeof r.challenge === "string" &&
+              /^[a-z0-9][a-z0-9-]{0,47}$/.test(r.challenge) &&
+              typeof r.base === "string" &&
+              /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(r.base),
+          );
+          requireValue(
+            [
+              r.benchmark,
+              r.baseSha256,
+              r.workingSha256,
+              r.planFingerprint,
+              r.confirmationFingerprint,
+              r.developmentFingerprint,
+              r.resultFingerprint,
+            ].every(hash) && r.baseSha256 !== r.workingSha256,
+          );
+          requireValue(
+            Number.isSafeInteger(r.warningCount) && r.warningCount >= 0,
+          );
+          const { policy, budget, development: dev, confirmation: final } = r;
+          shape(policy, ["minimumGain", "requireValidation"]);
+          shape(budget, [
+            "developmentPairs",
+            "confirmationPairs",
+            "maxMeasurements",
+            "maxValidations",
+          ]);
+          const n = budget.developmentPairs;
+          const declared = budget.maxValidations !== 0;
+          requireValue(
+            Number.isInteger(n) &&
+              n >= 1 &&
+              n <= 20 &&
+              budget.confirmationPairs === 1 &&
+              budget.maxMeasurements === 2 * (n + 1) &&
+              (!declared || budget.maxValidations === budget.maxMeasurements),
+          );
+          requireValue(
+            bool(policy.requireValidation) &&
+              (!policy.requireValidation || declared) &&
+              numbers(policy.minimumGain) &&
+              policy.minimumGain >= 0,
+          );
+          const ref = r.reproduction;
+          if (Object.hasOwn(r, "reproduction")) {
+            shape(ref, [
+              "originalPlan",
+              "expectedDevelopment",
+              "expectedResult",
+              "state",
+            ]);
+            requireValue(
+              [
+                ref.originalPlan,
+                ref.expectedDevelopment,
+                ref.expectedResult,
+              ].every(hash),
+            );
+            requireValue(
+              r.planFingerprint ===
+                (await digest(
+                  "aptllm-reproduction-v1",
+                  ref.originalPlan,
+                  ref.expectedDevelopment,
+                  ref.expectedResult,
+                )),
+            );
+          }
+          const plan = ref ? ref.originalPlan : r.planFingerprint;
+          checkPhase(dev, r, false, declared);
+          requireValue(
+            r.developmentFingerprint ===
+              (await digest("aptllm-development-v1", plan, dev)),
+          );
+          const drift =
+            !!ref && ref.expectedDevelopment !== r.developmentFingerprint;
+          if (dev.state === "blocked" || drift) {
+            shape(final, ["state", "pairs"]);
+            requireValue(
+              final.state === "skipped" &&
+                Array.isArray(final.pairs) &&
+                final.pairs.length === 0,
+            );
+          } else {
+            checkPhase(final, r, true, declared);
+            requireValue(
+              plan ===
+                (await digest(
+                  "aptllm-review-v1",
+                  dev.planFingerprint,
+                  final.planFingerprint,
+                  policy,
+                )),
+            );
+          }
+          const validation = !declared
+            ? "undeclared"
+            : dev.validation === "passed" &&
+                (final.state === "skipped" || final.validation === "passed")
+              ? "passed"
+              : "failed";
+          requireValue(r.validation === validation);
+          requireValue(
+            r.resultFingerprint ===
+              (await digest(
+                "aptllm-measurements-v1",
+                plan,
+                validation,
+                dev,
+                final,
+              )),
+          );
+          const different =
+            drift || (!!ref && ref.expectedResult !== r.resultFingerprint);
+          if (ref)
+            requireValue(ref.state === (different ? "different" : "matched"));
+          requireValue(
+            r.outcome ===
+              (final.state === "passed" && !different ? "improved" : "blocked"),
+          );
+          // Never interpret optional Markdown, commands or arguments from another person.
+          delete r.markdown;
+          delete r.reproduce;
+          return r;
+        }
+        const number = (n) =>
+          n === null
+            ? "—"
+            : String(n).replace(/^\d{4,}|^-\d{4,}/, (value) =>
+                value.replace(/\B(?=(\d{3})+(?!\d))/g, ","),
+              );
+        const signed = (n) => (n > 0 ? "+" + number(n) : number(n));
+        const reasons = {
+          invalid: "Invalid measurement",
+          tied: "Tied",
+          regressed: "Regressed",
+          guard: "Failed a guard",
+          criterion: "Lost a criterion",
+          "below-minimum": "Below minimum",
+        };
+        const label = (p) => (p.reason ? reasons[p.reason] : "Passed");
+        const plan = (r) => r.reproduction?.originalPlan ?? r.planFingerprint;
+        function add(parent, tag, text, cls) {
+          const el = document.createElement(tag);
+          if (text !== undefined) el.textContent = text;
+          if (cls) el.className = cls;
+          parent.append(el);
+          return el;
+        }
+        function heading(parent, title, cls) {
+          const h = add(parent, "h2", title, cls);
+          h.tabIndex = -1;
+          return h;
+        }
+        function table(parent, name, labels) {
+          const t = add(parent, "table");
+          t.setAttribute("aria-label", name);
+          t.setAttribute("role", "table");
+          const header = add(t, "thead");
+          const head = add(header, "tr");
+          for (const label of labels) add(head, "th", label).scope = "col";
+          return add(t, "tbody");
+        }
+        function cell(tr, title) {
+          const td = add(tr, "td");
+          td.dataset.label = title;
+          return td;
+        }
+        function rows(r) {
+          return [
+            ...r.development.pairs.map((p, i) => ["Dev " + (i + 1), p]),
+            ...r.confirmation.pairs.map((p) => ["Confirmation", p]),
+          ];
+        }
+        function measured(r) {
+          const outcome = r.outcome === "improved",
+            re = r.reproduction;
+          const changed = re?.state === "different";
+          const skipped = r.confirmation.state === "skipped";
+          const overview = add(result, "div", undefined, "overview");
+          add(
+            overview,
+            "div",
+            r.challenge +
+              "  /  " +
+              r.base.slice(0, 7) +
+              "  /  " +
+              (r.direction === "min" ? "Lower" : "Higher") +
+              " is better",
+            "eyebrow",
+          );
+          const title = heading(
+            overview,
+            outcome
+              ? "Improved on every pair"
+              : changed
+                ? "Blocked · measurements differ"
+                : skipped
+                  ? "Blocked in development"
+                  : "Blocked on confirmation",
+          );
+          const final = r.confirmation.pairs[0];
+          const why = skipped
+            ? "Confirmation was skipped. " +
+              (r.development.state === "blocked"
+                ? "See the failed development pairs below."
+                : "The development measurements changed on repeat.")
+            : outcome
+              ? "The reported gain cleared every threshold. Review the tests and code before accepting this change."
+              : r.confirmation.state === "blocked"
+                ? final.reason === "regressed"
+                  ? "The edit passed development, then lost " +
+                    number(-final.gain) +
+                    " score units on confirmation."
+                  : final.reason === "guard"
+                    ? "The edit passed development, then missed a required guard on confirmation."
+                    : "The edit passed development. Check the confirmation pair below."
+                : "Even with a better score, this run did not reproduce the reference measurements.";
+          add(overview, "p", why);
+          if (re)
+            add(
+              overview,
+              "p",
+              changed
+                ? "This run differs from its reference. Inspect the environment and individual pairs."
+                : "The measurements matched the reference. The original decision still applies.",
+            );
+          const blocks = add(overview, "div", undefined, "checks");
+          const stat = (name, value) => {
+            const entry = add(blocks, "div");
+            add(entry, "span", name);
+            add(entry, "strong", value);
+          };
+          stat(
+            "Development passed",
+            r.development.pairs.filter((p) => !p.reason).length +
+              " of " +
+              r.budget.developmentPairs,
+          );
+          stat(
+            "Confirmation",
+            { skipped: "Skipped", passed: "Passed", blocked: "Blocked" }[
+              r.confirmation.state
+            ],
+          );
+          stat(
+            "Project validation",
+            { undeclared: "No validator", passed: "Passed", failed: "Failed" }[
+              r.validation
+            ],
+          );
+          if (r.validation !== "passed")
+            add(
+              overview,
+              "p",
+              r.validation === "failed"
+                ? "Required validation failed. Resolve the test failures before comparing scores."
+                : "No validator declared. Check correctness against the project tests.",
+              "caution",
+            );
+          if (r.warningCount)
+            add(
+              overview,
+              "p",
+              "Review the CLI warnings before deciding. Warnings recorded · " +
+                number(r.warningCount),
+              "caution",
+            );
+          details(result, r);
+          const meta = add(result, "details", undefined, "box");
+          add(meta, "summary", "Compare the full fingerprints");
+          add(
+            meta,
+            "p",
+            skipped
+              ? "Only the development phase ran. The full original plan cannot be recalculated from this record alone."
+              : "The recorded plan and measurement fingerprints are internally consistent. Check the source files separately.",
+            "sub",
+          );
+          const dl = add(meta, "dl");
+          for (const [key, value] of [
+            ["Base commit", r.base],
+            ["Benchmark", r.benchmark],
+            ["Original solution", r.baseSha256],
+            ["Edited solution", r.workingSha256],
+            ["Confirmation rules", r.confirmationFingerprint],
+            ["Original plan", plan(r)],
+            ["Development", r.developmentFingerprint],
+            ["Measurements", r.resultFingerprint],
+          ]) {
+            add(dl, "dt", key);
+            add(dl, "dd", value);
+          }
+          return title;
+        }
+        function details(parent, r) {
+          const block = add(parent, "div", undefined, "box");
+          add(block, "h3", "Pair by pair");
+          add(
+            block,
+            "p",
+            "A positive gain favors the edit. Each pair needs " +
+              (r.policy.minimumGain > 0
+                ? "at least " + number(r.policy.minimumGain) + " score units"
+                : "a strict improvement") +
+              " and no lost criteria.",
+            "sub",
+          );
+          const records = rows(r);
+          const max = Math.max(
+            ...records.map(([, p]) => Math.abs(p.gain ?? 0)),
+          );
+          const body = table(block, "Measured pairs", [
+            "Pair",
+            "Original",
+            "Edit",
+            "Gain",
+            "Decision",
+          ]);
+          for (const [name, p] of records) {
+            const tr = add(body, "tr");
+            add(tr, "th", name).scope = "row";
+            for (const [key, value] of [
+              ["Original", p.base],
+              ["Edit", p.working],
+            ])
+              add(cell(tr, key), "span", number(value));
+            const td = cell(tr, "Gain");
+            add(
+              td,
+              "b",
+              signed(p.gain),
+              p.gain > 0 ? "good" : p.gain < 0 ? "stop" : "",
+            );
+            if (max && p.gain !== null) {
+              const meter = add(
+                td,
+                "meter",
+                undefined,
+                p.gain < 0 ? "negative" : "",
+              );
+              meter.setAttribute("aria-hidden", "true");
+              meter.max = 1;
+              meter.value = Math.abs(p.gain) / max;
+            }
+            const decision = cell(tr, "Decision");
+            add(
+              decision,
+              "span",
+              label(p),
+              p.reason ? "chip stop" : "chip good",
+            );
+            if (p.losses.length) add(decision, "small", p.losses.join(", "));
+          }
+          const guards = r.confirmation.pairs[0]?.guards ?? [];
+          if (guards.length) {
+            const group = add(parent, "div", undefined, "box");
+            add(group, "h3", "Confirmation guards");
+            const body = table(group, "Guard measurements", [
+              "Metric",
+              "Original",
+              "Edit",
+              "Tolerance",
+              "Decision",
+            ]);
+            for (const g of guards) {
+              const tr = add(body, "tr");
+              add(tr, "th", g.metric).scope = "row";
+              for (const [key, n] of [
+                ["Original", g.base],
+                ["Edit", g.working],
+                ["Tolerance", g.tolerance],
+              ])
+                add(cell(tr, key), "span", number(n));
+              const decision = cell(tr, "Decision");
+              add(
+                decision,
+                "span",
+                g.passed ? "Passed" : "Failed",
+                g.passed ? "chip good" : "chip stop",
+              );
+              add(
+                decision,
+                "small",
+                g.direction === "min" ? "Lower is better" : "Higher is better",
+              );
+            }
+          }
+        }
+        function compatible(a, b) {
+          return (
+            plan(a) === plan(b) &&
+            a.development.planFingerprint === b.development.planFingerprint &&
+            a.policy.minimumGain === b.policy.minimumGain &&
+            a.policy.requireValidation === b.policy.requireValidation &&
+            a.budget.maxMeasurements === b.budget.maxMeasurements &&
+            a.budget.maxValidations === b.budget.maxValidations &&
+            [
+              "base",
+              "challenge",
+              "benchmark",
+              "baseSha256",
+              "workingSha256",
+              "direction",
+              "confirmationFingerprint",
+            ].every((k) => a[k] === b[k])
+          );
+        }
+        function compare(a, b) {
+          const match = a.resultFingerprint === b.resultFingerprint;
+          const otherTarget =
+            b.reproduction &&
+            (b.reproduction.expectedDevelopment !== a.developmentFingerprint ||
+              b.reproduction.expectedResult !== a.resultFingerprint);
+          const block = add(comparison, "div", undefined, "box");
+          add(block, "div", "Comparison  /  " + b.challenge, "eyebrow");
+          const title = heading(
+            block,
+            match ? "Same measurements" : "Measurements differ",
+            match ? "" : "stop",
+          );
+          const verdict = add(block, "p");
+          add(
+            verdict,
+            "b",
+            "First run · " + a.outcome + "  /  Repeat · " + b.outcome,
+          );
+          if (otherTarget)
+            add(
+              block,
+              "p",
+              "The repeat names a different reference. It cannot establish a match to the first run.",
+              "stop",
+            );
+          if (match)
+            add(
+              block,
+              "p",
+              "The recorded values agree. Two copies of one file also match. Check for an independent run.",
+            );
+          else {
+            const changes = rows(b);
+            const body = table(block, "Differences by pair", [
+              "Pair",
+              "First gain",
+              "Repeat gain",
+              "Repeat edit",
+              "What changed",
+            ]);
+            for (const [i, [name, p]] of rows(a).entries()) {
+              const q = changes[i]?.[1];
+              const diff = [];
+              if (!q) diff.push("Skipped on repeat");
+              else {
+                if (p.base !== q.base) diff.push("Original");
+                if (p.working !== q.working) diff.push("Edit");
+                if (p.metricsFingerprint !== q.metricsFingerprint)
+                  diff.push("Metrics or seeds");
+                if (JSON.stringify(p.guards) !== JSON.stringify(q.guards))
+                  diff.push("Guards");
+                if (JSON.stringify(p.losses) !== JSON.stringify(q.losses))
+                  diff.push("Criteria");
+                if (p.reason !== q.reason) diff.push(label(q));
+              }
+              if (!diff.length) continue;
+              const tr = add(body, "tr");
+              add(tr, "th", name).scope = "row";
+              add(cell(tr, "First gain"), "span", signed(p.gain));
+              add(cell(tr, "Repeat gain"), "span", q ? signed(q.gain) : "—");
+              add(cell(tr, "Repeat edit"), "span", q ? number(q.working) : "—");
+              add(cell(tr, "What changed"), "span", diff.join(" · "), "stop");
+            }
+            if (changes.length > rows(a).length) {
+              const tr = add(body, "tr");
+              add(tr, "th", "Confirmation").scope = "row";
+              const p = changes.at(-1)[1];
+              for (const [k, v] of [
+                ["First gain", "—"],
+                ["Repeat gain", signed(p.gain)],
+                ["Repeat edit", number(p.working)],
+                ["What changed", "Run on repeat only"],
+              ])
+                add(cell(tr, k), "span", v);
+            }
+            if (!body.rows.length) body.closest("table").remove();
+            add(
+              block,
+              "p",
+              "Compare the environments, tests and individual pairs. A similar final score can hide a different measurement.",
+            );
+          }
+          if (b.validation !== a.validation)
+            add(
+              block,
+              "p",
+              "Project validation changed from " +
+                a.validation +
+                " to " +
+                b.validation +
+                ".",
+              "stop",
+            );
+          if (b.warningCount)
+            add(
+              block,
+              "p",
+              "Review warnings from the repeat · " + number(b.warningCount),
+              "stop",
+            );
+          if (!match) {
+            const expand = add(comparison, "details", undefined, "box");
+            add(expand, "summary", "Inspect all measurements from the repeat");
+            details(expand, b);
+          }
+          return title;
+        }
+        let original,
+          version = 0;
+        function reset() {
+          version++;
+          original = null;
+          result.replaceChildren();
+          comparison.replaceChildren();
+          message.textContent = "";
+          first.value = second.value = "";
+          second.disabled = clear.disabled = result.hidden = true;
+          element("guide").hidden = false;
+        }
+        async function readFile(input) {
+          const file = input.files[0];
+          const repeat = input === second;
+          if (!file || (repeat && !original)) return;
+          if (!repeat) reset();
+          const ticket = ++version;
+          input.value = "";
+          comparison.replaceChildren();
+          clear.disabled = false;
+          message.textContent = "Reading review…";
+          if (file.size > limit) {
+            message.textContent =
+              "Choose a review JSON file of 512 KiB or less.";
+            return;
+          }
+          try {
+            const report = await parse(file);
+            if (ticket !== version) return;
+            if (repeat && !compatible(original, report)) {
+              message.textContent =
+                "Choose a repeat of the same edit, base commit, benchmark and review plan.";
+              return;
+            }
+            message.textContent = "";
+            if (repeat) {
+              compare(original, report).focus();
+              return;
+            }
+            original = report;
+            element("guide").hidden = true;
+            result.hidden = second.disabled = false;
+            measured(report).focus();
+          } catch {
+            if (ticket !== version) return;
+            if (!repeat) reset();
+            comparison.replaceChildren();
+            message.textContent =
+              "Could not check this file. Choose the unmodified JSON from a completed aptllm review, including blocked runs. A plan or partial record will not work.";
+          }
+        }
+        first.onchange = () => readFile(first);
+        second.onchange = () => readFile(second);
+        clear.onclick = () => {
+          reset();
+          first.focus();
+        };
+        window.addEventListener("pagehide", reset);
+        window.addEventListener("pageshow", (e) => {
+          if (e.persisted) reset();
+        });
+        for (const type of ["drop", "dragover"])
+          window.addEventListener(type, (e) => e.preventDefault());
+        if (window.top !== window || !window.crypto?.subtle) {
+          message.textContent =
+            "Open the downloaded file directly in a current browser with Web Crypto enabled.";
+        } else first.disabled = false;
+      })();
+    </script>
+  </body>
+</html>

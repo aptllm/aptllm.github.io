@@ -1,59 +1,74 @@
 {
   "aptllm-runner-balance": {
+    "validator": false,
     "benchmark": "156c3ffba356c9e9eaed47d25e86c024a335207cb446ea98e10a61e0a84764e2",
     "confirmationCommand": "bun --no-env-file challenges/balance/evaluate.js --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/balance/policy.json",
-    "timeoutMs": 15000
+    "timeoutMs": 15000,
+    "confirmationFingerprint": "83e76a467caa82afee8d76d5754e087d90046ae7336c223dfbb1aa27e3717dc3"
   },
   "aptllm-runner-cache": {
+    "validator": false,
     "benchmark": "e0ae80d03e4632a48db28da23fbc1e087963e3854c8902833b3286b304654020",
     "confirmationCommand": "bun --no-env-file challenges/cache/evaluate.js --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/cache/policy.json",
-    "timeoutMs": 15000
+    "timeoutMs": 15000,
+    "confirmationFingerprint": "f601db066fc7df66ce44be8cd512eb77f0cf783bbae20cc93e0dcaed185f1e2b"
   },
   "aptllm-runner-rust-adaptive": {
+    "validator": false,
     "benchmark": "ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53",
     "confirmationCommand": "python3 -I -B challenges/rust-adaptive/evaluate.py --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/rust-adaptive/policy.json",
-    "timeoutMs": 20000
+    "timeoutMs": 20000,
+    "confirmationFingerprint": "3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687"
   },
   "aptllm-runner-rust-coverage": {
+    "validator": false,
     "benchmark": "a1fd2eb0aed489aa34e789933508deeb0a66b3f919404e2c486c56854256f05c",
     "confirmationCommand": "python3 -I -B challenges/menu.py coverage --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/rust-coverage/policy.json",
-    "timeoutMs": 20000
+    "timeoutMs": 20000,
+    "confirmationFingerprint": "bc3e487fb9143c9c06a04aff338ed5146a49bd37b64c7b45c20549afbe86efe5"
   },
   "aptllm-runner-rust-refinement": {
+    "validator": false,
     "benchmark": "42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa",
     "confirmationCommand": "python3 -I -B challenges/menu.py refinement --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/rust-refinement/policy.json",
-    "timeoutMs": 20000
+    "timeoutMs": 20000,
+    "confirmationFingerprint": "c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e"
   },
   "aptllm-runner-search": {
+    "validator": false,
     "benchmark": "77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4",
     "confirmationCommand": "bun --no-env-file challenges/search/evaluate.js --confirm",
     "revision": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
     "solution": "challenges/search/policy.json",
-    "timeoutMs": 15000
+    "timeoutMs": 15000,
+    "confirmationFingerprint": "b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf"
   },
   "compressllm-diff": {
+    "validator": false,
     "benchmark": "ee9c4bf852d704960936e6fada31db2e78221a9ef0dc753f84273601c9f34659",
     "revision": "7fca38bcf00f1d59af9563cd1dbcc064cafe4394",
     "solution": "crates/compressllm-core/src/diff.rs",
     "timeoutMs": 60000
   },
   "epichord-resample": {
+    "validator": false,
     "benchmark": "fd97f1e3c3b182b3c52df7dcbf48bcb5f66383a23eed39b87f7230a3c5b0d28f",
     "revision": "a5dd0c19420ad3548a0db1371026b4cd1802d138",
     "solution": "src/audio/resample.rs",
     "timeoutMs": 60000
   },
   "epichord-speech": {
+    "validator": false,
     "benchmark": "a0bd8ee3d3fafe494afe120d2ab16d97bdafe25ea343867723306645539ec8c9",
     "revision": "da755c454ec228182a2f7cc2a2917f859adcbd75",
     "solution": "src/audio/vad.rs",
