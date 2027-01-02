@@ -1,5 +1,6 @@
 // Run with the same jsdom installation as tools/render.cjs.
 const { JSDOM } = require("jsdom");
+require("./test-plot.cjs");
 const assert = require("node:assert/strict");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
 const publicFiles=require("./public-files.cjs");
@@ -226,6 +227,20 @@ for (const project of projects) {
     assert(prompt.includes(pin.solution));
     assert(prompt.includes(pin.benchmark));
     assert(prompt.includes("three pairs"));
+    assert(prompt.includes("CLI " + reviewRelease));
+    assert(!/AptLLM CLI 0\.1[0-4]\b/.test(prompt));
+    const steps = prompt.split("\n\n");
+    assert(steps[1].startsWith("Read only"));
+    assert(steps.some(s => s.startsWith("After approval")));
+    assert(steps.at(-1).startsWith("Recorded verdict"));
+    assert(prompt.includes("untrusted"));
+    // Punctuation or sentence fragments can change a copied argument.
+    const commands = prompt.split("\n").filter(line => line.startsWith("aptllm "));
+    assert.equal(commands.length, pin.confirmationCommand ? 4 : 3);
+    for (const [index,label] of ["manifest check","measurement","comparison preview","confirmation preview"].slice(0, commands.length).entries()) {
+      assert.equal(commands[index],one('#progress [aria-label="Copy ' + label + '"]').previousElementSibling.textContent);
+    }
+    assert(commands.slice(2).every(s=>s.includes(" --dry-run ")));
     assert(prompt.includes("Read only"));
     if(pin.confirmationCommand) {
       const confirmation = "aptllm --challenge " + c.id + " compare --base HEAD --confirm --dry-run --expect-benchmark " + pin.benchmark + " --expect-confirmation " + pin.confirmationFingerprint;
@@ -261,7 +276,7 @@ for (const project of projects) {
     for (const part of ["plan.argv", "--expect-plan", "planFingerprint", "exit status", "each pair", "confirmation.guards"]) assert(prompt.includes(part));
     assert.match(one("#progress .replaySteps").textContent, /--dry-run.*plan\.command/);
     assert(prompt.includes(localCommand("measurement")));
-    assert.match(one("#progress .replaySteps").textContent, /CLI 0\.14\.0/);
+    assert(one("#progress .replaySteps").textContent.includes("CLI " + reviewRelease));
     let measurement = cli + "baseline";
     assert.deepEqual(all("#progress .scoreTable tbody tr td:first-of-type").map(cell => Number(cell.textContent)), c.scores ?? []);
     assert.match(one("#progress .copyLine code").textContent,/git switch --detach [a-f0-9]{40}$/);
@@ -712,6 +727,11 @@ async function checkTeams() {
     change("confirmationPin","");
     change("mode","review");
     assert.equal(byId("budget").textContent,"42");
+    change("minimum","0.25000000000000001");
+    assert.equal(cmd(),"","A minimum gain must survive CLI number conversion");
+    assert.match(byId("breakdown").textContent,/precision/);
+    change("minimum","0.2500");
+    assert.match(cmd(),/--min-gain 0\.2500 /);
     change("minimum","0.25");
     change("pin","a".repeat(64));
     change("base","b".repeat(40));
@@ -833,5 +853,103 @@ async function checkTeams() {
     assert(cmd().includes("--challenge next"));
     assert(!team.location.href.includes("next"));
     console.log("Verified team previews, budgets, all public pins, invalidation and manual selection.");
+    // Published replays cannot stand in for an accepted post-merge limit.
+    assert(!byId("planner").hidden && byId("directGuide").hidden);
+    const guardOption = byId("mode").querySelector('option[value="guard"]');
+    assert(guardOption, "A local project can protect an accepted score");
+    for (const id of Object.keys(pins)) {
+      change("source",id);
+      assert(guardOption.disabled);
+      change("mode","guard");
+      assert.equal(byId("mode").value,"develop");
+      assert(byId("measurement").hidden);
+      assert.match(cmd(),/--dry-run/);
+    }
+    change("source","");
+    change("challenge","local-bench");
+    change("pin","");
+    change("base","main");
+    change("repeat","0");
+    change("mode","guard");
+    assert(!guardOption.disabled && byId("pin").required);
+    assert.match(byId("plan").textContent,/merged/i);
+    assert.match(byId("limitRules").textContent,/≤/);
+    assert.match(byId("limitRules").textContent,/≥/);
+    assert.match(byId("guardOutcome").textContent,/confirmation/i);
+    assert(read("llms.txt").includes("aptllm --challenge NAME --expect-benchmark SHA256 baseline --guard-score NUMBER"));
+    for (const id of ["base","minimum","repeat","require","confirmationPin"])
+      assert(byId(id).closest("[hidden]"),"Only show settings used by a guard");
+    assert.equal(cmd(),"");
+    byId("repair").click();
+    assert.equal(team.document.activeElement,byId("pin"));
+    change("pin","f".repeat(63));
+    assert.equal(cmd(),"");
+    const fingerprint="1a".repeat(32);
+    change("pin",fingerprint);
+    const prefix="aptllm --challenge local-bench --expect-benchmark "+fingerprint;
+    const run=()=>byId("guardCommand").textContent;
+    assert.equal(cmd(),prefix+" check");
+    assert.equal(byId("budget").textContent,"1");
+    assert.match(byId("budgetCount").textContent,/1 measurement at most/);
+    assert.match(byId("copy").textContent,/Copy check/);
+    assert(!byId("measurement").hidden);
+    assert.match(byId("measurement").textContent,/runs project code/i);
+    assert.match(byId("breakdown").textContent,/development/i);
+    assert(byId("copyGuard").disabled && !run());
+    copied.length=0;
+    await byId("copy").onclick();
+    assert.deepEqual(copied,[prefix+" check"]);
+    for (const number of ["0","-12.5","0.42000000000000004","1e-6","-2.5e+2","12.00","68.51851851851852"]) {
+      change("limit",number);
+      assert.equal(run(),prefix+" baseline --guard-score "+number);
+      assert.equal(cmd(),prefix+" check");
+      assert(!byId("copyGuard").disabled && !byId("limit").hasAttribute("aria-invalid"));
+      await byId("copyGuard").onclick();
+      assert.equal(copied.at(-1),run());
+    }
+    for (const invalid of ["0.1 && echo", " 0.2", "1%", "1,2", "+1", "1.", "1e309", "-1e-500",
+                           "0.10000000000000001", "9007199254740993", "0".repeat(81)]) {
+      change("limit",invalid);
+      assert.equal(run(),"");
+      assert(byId("copyGuard").disabled && byId("copyGuard").hidden);
+      assert.equal(byId("limit").getAttribute("aria-invalid"),"true");
+      assert(byId("limitError").textContent);
+      assert.equal(cmd(),prefix+" check","Inspection stays available");
+    }
+    change("limit","1.5");
+    const writes = copied.length;
+    byId("limit").value="2.5";
+    await byId("copyGuard").onclick();
+    assert.equal(copied.length,writes,"Recheck a restored score before copying");
+    assert.match(byId("guardStatus").textContent,/changed/i);
+    byId("pin").value="f".repeat(64);
+    await byId("copyGuard").onclick();
+    assert.equal(copied.length,writes);
+    assert.equal(byId("limit").value,"");
+    assert.equal(run(),"");
+    change("limit","12");
+    delete team.navigator.clipboard;
+    await byId("copyGuard").onclick();
+    assert.equal(team.getSelection().toString(),run());
+    assert.match(byId("guardStatus").textContent,/selected/i);
+    team.navigator.clipboard={writeText:()=>new Promise(resolve=>{unlock=resolve;})};
+    const pendingGuard=byId("copyGuard").onclick();
+    change("challenge","other");
+    unlock();
+    await pendingGuard;
+    assert.equal(byId("limit").value,"");
+    assert.equal(run(),"");
+    assert.doesNotMatch(byId("guardStatus").textContent,/copied/i);
+    change("limit","7");
+    change("mode","develop");
+    assert(!byId("pin").required && byId("measurement").hidden && !run());
+    assert(!byId("limit").value && !cmd(),"Validate base and pair count again on exit");
+    change("repeat","3");
+    change("base","HEAD");
+    assert.match(cmd(),/--dry-run/);
+    assert.equal(byId("copy").textContent,"Copy preview");
+    assert.equal(byId("plan").textContent,"Plan a local review");
+    assert(!team.location.href.includes("local-bench"));
+    console.log("Verified post-merge inspection, limits, reported precision and copy isolation.");
   } finally { team.close(); }
 }

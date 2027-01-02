@@ -6,7 +6,9 @@ This static site introduces reproducible experiments. Start with the [project di
 
 ## Plan a team review
 
-[For teams](./teams/) builds a local dry run. Direct links use only public replay IDs. Project names, revisions and thresholds from a custom plan stay in the browser. Verify the `validator` flag against the manifest’s separate `validate` step when refreshing each entry in `tools/replays.json`. Render the dashboard, planner, agent page, review and task catalog together. The combined review step requires a CLI whose `aptllm review --help` lists `--reproduce`. Verify that release before publishing these pages.
+[For teams](./teams/) plans a local review. Comparisons and confirmation commands start with a dry run. Direct links use only public replay IDs. Project names, revisions and thresholds from a custom plan stay in the browser. Verify the `validator` flag against the manifest’s separate `validate` step when refreshing each entry in `tools/replays.json`. Render the dashboard, planner, agent page, review and task catalog together. The combined review step requires a CLI whose `aptllm review --help` lists `--reproduce`. Verify that release before publishing these pages.
+
+For your own project, choose **Guard a score after merge**. Remeasure the merged commit and choose a stable development limit. Supply the complete benchmark fingerprint and keep its original units. The first command inspects the benchmark. The second runs project code and tests the limit. A passing guard can still miss a regression on other inputs. Check [confirmation and secondary metrics](https://github.com/aptllm/aptllm-cli#keep-an-accepted-score) separately. The planner never turns a historical replay into a limit.
 
 ## Read two reviews offline
 
@@ -31,6 +33,8 @@ Check [the file hashes](tools/reviewed.json) against the inspected downloads bef
 [Agent briefs](./agents/) and [the task catalog](./agents/tasks.json) use the same approved source records. Each brief starts with read-only inspection or asks permission for one edit. Review revision, editable path, validators, confirmation fingerprint, tools and total measurements when updating a record. Keep account details and revocable reports out of static files.
 
 [The compression review](./review/) uses a fixed public revision, the first proposal from its checked-in generator and the unmodified result from a local CLI review. The JSON proposal includes its final line break. Rebuild the evidence from a clean checkout when these pins change. Inspect the source first. Use the public proposer with attempt 1 and the committed policy as the parent candidate. Save its returned candidate bytes exactly. Review three development pairs and one conditional confirmation. Repeat the decision in a second checkout before updating the receipt and its digest in `tools/decision.cjs`. Verify the outcome, download bytes, environment notes, chart and help text. The renderer stops on a mismatched record.
+
+The main replay chart, score table and point links use the ordered scores in the reviewed export. Regenerate them together. Check ties, single scores and held-out losses. Keep confirmation separate from development.
 
 When a new reviewed dashboard export is available, run `node tools/render.cjs PATH_TO_EXPORT` from the repository root with the same `NODE_PATH` as the checks below. Run it twice and confirm the second pass has no diff. Run `node tools/check.cjs` with that same environment before publication.
 

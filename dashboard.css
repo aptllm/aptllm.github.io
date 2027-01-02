@@ -982,6 +982,7 @@ footer {
 #progress .replaySteps { min-width: 0; }
 #progress .replaySteps[open] { padding-block-end: 14px; }
 #progress .copyLine .cliOption { white-space: nowrap; }
+#progress .copyLine .agentBrief { white-space: pre-wrap; line-height: 1.6; }
 #progress .replaySteps p code {
   display: inline;
   padding: 0.1em 0.25em;

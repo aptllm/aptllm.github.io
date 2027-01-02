@@ -6,8 +6,8 @@
     <title>Plan a benchmark review · AptLLM for teams</title>
     <meta name="description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository.">
     <link rel="icon" href="/brand/favicon.svg">
-    <link rel="stylesheet" href="teams.css?v=9a26189f7c76">
-    <script defer="" src="teams.js?v=8feea4fb1c04"></script>
+    <link rel="stylesheet" href="teams.css?v=b3ee88d4c36f">
+    <script defer="" src="teams.js?v=eb8d025dbad3"></script>
   <link rel="stylesheet" href="/identity.css?v=2e3b90afbeed"><link rel="canonical" href="https://aptllm.com/teams/"><meta property="og:type" content="website"><meta property="og:url" content="https://aptllm.com/teams/"><meta property="og:site_name" content="AptLLM"><meta property="og:title" content="Plan a benchmark review · AptLLM for teams"><meta property="og:description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository."><meta property="og:image" content="https://aptllm.com/share/teams.png?v=2f49fce66775"><meta property="og:image:alt" content="A Runner review plan uses three development pairs and one conditional confirmation pair, at most eight measurements."><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Plan a benchmark review · AptLLM for teams"><meta name="twitter:description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository."><meta name="twitter:image" content="https://aptllm.com/share/teams.png?v=2f49fce66775"><meta name="twitter:image:alt" content="A Runner review plan uses three development pairs and one conditional confirmation pair, at most eight measurements."></head>
   <body>
     <header class="site"><a href="/"><img src="/brand/lockup.svg" width="142" alt="AptLLM"></a><nav aria-label="Main"><a href="/#dashboard">Overview</a><a href="/#explore">Explore</a><a href="/teams/" aria-current="page"><span class="leadIn">For </span>teams</a><a href="/agents/"><span class="leadIn">For </span>agents</a><a href="https://github.com/aptllm/feedback/issues/new/choose">Feedback</a></nav><div class="row"><small>Open beta · Free</small><a class="primary" href="https://app.aptllm.com/">Open workspace →</a></div></header>
@@ -23,10 +23,13 @@
         </div>
         <a href="/review/">See why a gain didn’t hold up →</a>
       </div>
-      <noscript>Enable JavaScript to build a preview or use the
-        <a href="https://github.com/aptllm/aptllm-cli">CLI guide</a>
-        directly.</noscript>
-      <section class="planner" aria-labelledby="plan">
+      <section id="directGuide" aria-labelledby="directTitle">
+        <h2 id="directTitle">Review from your terminal</h2>
+        <p>Use the CLI to <a href="https://github.com/aptllm/aptllm-cli">compare an edit</a> or
+          <a href="https://github.com/aptllm/aptllm-cli#keep-an-accepted-score">guard a score after merge</a>.
+          Enable JavaScript to plan these checks here.</p>
+      </section>
+      <section class="planner" id="planner" aria-labelledby="plan" hidden="">
         <div class="setup" id="settings">
           <h2 id="plan">Plan a local review</h2>
           <label>Project<select id="source"><option value="">My own project</option><option value="aptllm-runner-balance" data-challenge="balance" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="156c3ffba356c9e9eaed47d25e86c024a335207cb446ea98e10a61e0a84764e2" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="P95 imbalance ratio" data-direction="min" data-confirmation-pin="83e76a467caa82afee8d76d5754e087d90046ae7336c223dfbb1aa27e3717dc3">Runner / balance</option><option value="compressllm-diff" data-challenge="diff" data-revision="7fca38bcf00f1d59af9563cd1dbcc064cafe4394" data-pin="ee9c4bf852d704960936e6fada31db2e78221a9ef0dc753f84273601c9f34659" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Requested bytes" data-direction="min">compressllm / diff</option><option value="epichord-resample" data-challenge="resample" data-revision="a5dd0c19420ad3548a0db1371026b4cd1802d138" data-pin="fd97f1e3c3b182b3c52df7dcbf48bcb5f66383a23eed39b87f7230a3c5b0d28f" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Requested bytes" data-direction="min">epichord / resample</option><option value="aptllm-runner-cache" data-challenge="cache" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="e0ae80d03e4632a48db28da23fbc1e087963e3854c8902833b3286b304654020" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="Mean uncached bytes" data-direction="min" data-confirmation-pin="f601db066fc7df66ce44be8cd512eb77f0cf783bbae20cc93e0dcaed185f1e2b">Runner / cache</option><option value="epichord-speech" data-challenge="speech" data-revision="da755c454ec228182a2f7cc2a2917f859adcbd75" data-pin="a0bd8ee3d3fafe494afe120d2ab16d97bdafe25ea343867723306645539ec8c9" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Mislabeled samples across four synthetic clips" data-direction="min">epichord / speech</option><option value="aptllm-runner-rust-adaptive" data-challenge="rust-adaptive" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean final error" data-direction="min" data-confirmation-pin="3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687">Runner / rust-adaptive</option><option value="aptllm-runner-rust-coverage" data-challenge="rust-coverage" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="a1fd2eb0aed489aa34e789933508deeb0a66b3f919404e2c486c56854256f05c" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean squared distance" data-direction="min" data-confirmation-pin="bc3e487fb9143c9c06a04aff338ed5146a49bd37b64c7b45c20549afbe86efe5">Runner / rust-coverage</option><option value="aptllm-runner-rust-refinement" data-challenge="rust-refinement" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean squared distance" data-direction="min" data-confirmation-pin="c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e">Runner / rust-refinement</option><option value="aptllm-runner-search" data-challenge="search" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="Mean compressed bytes" data-direction="min" data-confirmation-pin="b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf">Runner / search</option></select></label>
@@ -55,13 +58,14 @@
               <option value="develop">Compare edits</option>
               <option value="confirm">Confirm one edit</option>
               <option value="review">Compare and confirm</option>
+              <option value="guard">Guard a score after merge</option>
             </select></label>
           <div id="ownBase">
           <div class="row">
             <label>Challenge name<input id="challenge" required="" placeholder="Name from your project" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
-            <label>Base commit<input id="base" required="" value="HEAD" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+            <label id="baseField">Base commit<input id="base" required="" value="HEAD" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
           </div>
-          <p>
+          <p id="baseHelp">
             Use HEAD for uncommitted edits or the full commit ID from before the
             change.
           </p>
@@ -73,8 +77,19 @@
           <label id="validator" hidden=""><input type="checkbox" checked="" id="require"> Require a project
             validator</label>
           <div id="ownPins">
-          <label>Benchmark fingerprint <span>(optional)</span>
+          <label>Benchmark fingerprint <span id="optionalPin">(optional)</span>
             <input id="pin" placeholder="Full SHA-256 from your team" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <div id="limitField" hidden="">
+            <label>Score limit <span>(original units)</span>
+              <input id="limit" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="limitHelp limitError" placeholder="Agreed development score"></label>
+            <p id="limitError" role="status"></p>
+            <p id="limitHelp">Remeasure the merged commit first. Choose a stable development score and keep every digit.</p>
+            <dl id="limitRules">
+              <div><dt>Lower is better</dt><dd>Score ≤ limit</dd></div>
+              <div><dt>Higher is better</dt><dd>Score ≥ limit</dd></div>
+            </dl>
+            <p>Use the direction in the benchmark. A tie passes.</p>
+          </div>
           <label id="confirmationField" hidden="">Confirmation fingerprint <span>(optional)</span>
             <input id="confirmationPin" placeholder="From confirmation.fingerprint" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
           </div>
@@ -83,13 +98,13 @@
         <div class="result">
           <span class="eyebrow">Run budget</span>
           <div aria-live="polite" aria-atomic="true">
-            <h2 id="budgetCount" hidden=""><strong id="budget">—</strong> measurements at most</h2>
+            <h2 id="budgetCount" hidden=""><strong id="budget">—</strong> <span id="budgetUnit">measurements at most</span></h2>
             <h2 id="budgetPrompt">Choose a benchmark</h2>
             <p id="breakdown"></p>
             <p id="timing" hidden=""></p>
           </div>
           <hr>
-          <h3>Preview command</h3>
+          <h3 id="commandHeading">Preview command</h3>
           <p id="modeInfo"></p>
           <code id="command" tabindex="0"></code>
           <div class="actions">
@@ -97,7 +112,19 @@
             <button type="button" disabled="" id="copy">Copy preview</button>
             <span role="status" id="status"></span>
           </div>
-          <p>
+          <div id="measurement" hidden="">
+            <hr>
+            <h3>2. Test the limit</h3>
+            <p>This runs project code. Use a trusted checkout without secrets.</p>
+            <p id="limitPrompt">Enter a score limit to see the measurement command.</p>
+            <code id="guardCommand" tabindex="0"></code>
+            <div class="actions">
+              <button type="button" id="copyGuard" hidden="" disabled="">Copy measurement</button>
+              <span role="status" id="guardStatus"></span>
+            </div>
+            <p id="guardOutcome" hidden="">A passing score covers development only. Check confirmation and every secondary limit separately.</p>
+          </div>
+          <p id="previewNote">
             Inputs stay in this tab. The preview runs no project code. Inspect
             the files, warnings and budget before running the returned plan in a
             trusted checkout without secrets.
@@ -114,6 +141,7 @@
             toolchain on both sides.
           </p>
           <a href="https://github.com/aptllm/aptllm-cli">Install the CLI ↗</a>
+          <p>After a merge, <a id="guardGuide" href="https://github.com/aptllm/aptllm-cli#keep-an-accepted-score">guard a stable score</a> against regressions.</p>
         </article>
         <article>
           <span class="eyebrow">02 &nbsp; / &nbsp; Reviewer</span>

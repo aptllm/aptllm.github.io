@@ -1,11 +1,86 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const text = (id, value) => {
-    byId(id).textContent = value;
+    const element = byId(id);
+    if (element.textContent !== String(value)) element.textContent = value;
   };
   const value = (id) => byId(id).value;
   const selected = (select) => select.options[select.selectedIndex];
   const copy = byId("copy");
+  const copyGuard = byId("copyGuard");
+  const limit = byId("limit");
+  let limitFor;
+
+  // Compare the entered decimal with the CLI number's printed value. Allow
+  // equivalent forms such as 1.50 and 15e-1 without rounding a team's limit.
+  function decimal(value) {
+    const [mantissa, exponent = "0"] = value.toLowerCase().split("e");
+    const [integer, fraction = ""] = mantissa.replace(/^-/, "").split(".");
+    const digits = (integer + fraction).replace(/^0+/, "");
+    if (!digits) return "0";
+    const significant = digits.replace(/0+$/, "");
+    const power =
+      Number(exponent) - fraction.length + digits.length - significant.length;
+    return (value.startsWith("-") ? "-" : "") + significant + "e" + power;
+  }
+  function limitError(value) {
+    if (!value) return "";
+    if (
+      value.length > 80 ||
+      !/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) ||
+      !Number.isFinite(Number(value))
+    )
+      return "Enter a finite number in the original units. Use a decimal point and omit spaces, commas and units.";
+    if (decimal(value) !== decimal(String(Number(value))))
+      return "This number would change precision. Check the exact score in the CLI output.";
+    return "";
+  }
+
+  function setGuardMode(guard) {
+    const target = guard ? value("challenge") + "/" + value("pin") : null;
+    if (!target || target !== limitFor) limit.value = "";
+    limitFor = target;
+    if (!guard) limit.disabled = true;
+    limit.removeAttribute("aria-invalid");
+    text("limitError", "");
+    text("guardCommand", "");
+    text("guardStatus", "");
+    copyGuard.hidden = copyGuard.disabled = byId("measurement").hidden = true;
+    byId("baseField").hidden = byId("baseHelp").hidden = guard;
+    byId("limitField").hidden = !guard;
+    byId("pin").required = byId("optionalPin").hidden = guard;
+    byId("previewNote").hidden = guard;
+    text("plan", guard ? "Protect a merged score" : "Plan a local review");
+    text("budgetUnit", guard ? "measurement at most" : "measurements at most");
+    text("commandHeading", guard ? "1. Check the benchmark" : "Preview command");
+    text("copy", guard ? "Copy check" : "Copy preview");
+  }
+  function scoreCheck(challenge, pin) {
+    const cli = "aptllm --challenge " + challenge + " --expect-benchmark " + pin;
+    text("budget", "1");
+    byId("budgetCount").hidden = false;
+    byId("budgetPrompt").hidden = true;
+    text(
+      "breakdown",
+      "One development run. A regression returns the score and exits with a failure. If validation fails, the CLI withholds the score.",
+    );
+    text("command", cli + " check");
+    copy.hidden = copy.disabled = false;
+    byId("measurement").hidden = false;
+    limit.disabled = false;
+    const error = limitError(limit.value);
+    const ready = !!limit.value && !error;
+    byId("limitPrompt").hidden = ready;
+    byId("guardOutcome").hidden = !ready;
+    if (error) {
+      limit.setAttribute("aria-invalid", "true");
+      text("limitError", error);
+    }
+    if (ready) {
+      text("guardCommand", cli + " baseline --guard-score " + limit.value);
+      copyGuard.hidden = copyGuard.disabled = false;
+    }
+  }
   let revision = 0;
   let problem;
   function pointTo(id, title, explanation, action) {
@@ -38,6 +113,8 @@
     text("timing", "");
     text("metric", "");
     byId("require").removeAttribute("aria-describedby");
+    const guard = value("mode") === "guard" && source.selectedIndex === 0;
+    setGuardMode(guard);
     if (source.selectedIndex < 0) {
       text("modeInfo", "");
       pointTo(
@@ -62,24 +139,27 @@
     const mode = value("mode");
     const review = mode === "review",
       confirm = mode === "confirm";
-    byId("repeats").hidden = confirm;
+    byId("repeats").hidden = confirm || guard;
     byId("confirmationField").hidden = !(confirm || review);
     const confirmationPin = confirm || review ? value("confirmationPin") : "";
     byId("validator").hidden = byId("threshold").hidden = !review;
-    text(
-      "modeInfo",
-      review
-        ? "Check aptllm review --help first. Each pair must improve by at least the minimum with no lost criteria. Ties block confirmation. If the project has no validator, run its tests separately before clearing the requirement."
-        : confirm
-          ? "Use once after selecting the edit. Requires separate confirmation rules. Check the final score and every guard."
-          : "Use for exploration. Review every pair and the project tests before choosing one edit for confirmation.",
-    );
+    const guidance = {
+      guard: "Verify the commit yourself. Check the fingerprint, units and direction without running project code. Settings stay in this tab.",
+      review: "Check aptllm review --help first. Each pair must improve by at least the minimum with no lost criteria. Ties block confirmation. If the project has no validator, run its tests separately before clearing the requirement.",
+      confirm: "Use once after selecting the edit. Requires separate confirmation rules. Check the final score and every guard.",
+      develop: "Use for exploration. Review every pair and the project tests before choosing one edit for confirmation.",
+    };
+    text("modeInfo", guidance[mode]);
     const { challenge, base, pin, repeat, minimum } = Object.fromEntries(
       ["challenge", "base", "pin", "repeat", "minimum"].map((id) => [
         id,
         value(id),
       ]),
     );
+    const gainError =
+      minimum.length <= 32 && /^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(minimum)
+        ? limitError(minimum)
+        : "Enter a nonnegative decimal with up to 32 characters.";
     const fields = [
       [
         "challenge",
@@ -88,25 +168,21 @@
       ],
       [
         "base",
-        /^(HEAD|[a-f0-9]{40}|[a-f0-9]{64})$/.test(base),
+        guard || /^(HEAD|[a-f0-9]{40}|[a-f0-9]{64})$/.test(base),
         "Use HEAD or a full lowercase commit ID.",
       ],
       [
         "repeat",
-        confirm || /^(?:[1-9]|1[0-9]|20)$/.test(repeat),
+        guard || confirm || /^(?:[1-9]|1[0-9]|20)$/.test(repeat),
         "Choose 1 to 20 pairs.",
       ],
-      [
-        "minimum",
-        !review ||
-          (/^(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(minimum) &&
-            minimum.length <= 32),
-        "Enter a nonnegative decimal with up to 32 characters.",
-      ],
+      ["minimum", !review || !gainError, gainError],
       [
         "pin",
-        !pin || /^[a-f0-9]{64}$/.test(pin),
-        "Use all 64 lowercase hex characters or leave the fingerprint blank.",
+        (!guard && !pin) || /^[a-f0-9]{64}$/.test(pin),
+        guard
+          ? "Enter the full 64-character lowercase fingerprint from your reviewed benchmark."
+          : "Use all 64 lowercase hex characters or leave the fingerprint blank.",
       ],
       [
         "confirmationPin",
@@ -123,17 +199,21 @@
     }
     const invalid = fields.find(([, valid]) => !valid);
     if (invalid) {
+      limit.disabled = true;
       if (invalid[0] === "challenge" && !challenge)
         pointTo(
           "challenge",
-          "Choose a benchmark",
-          "Enter a challenge from your own repository or pick a published project to see the command and run budget.",
+          guard ? "Choose a local challenge" : "Choose a benchmark",
+          guard
+            ? "Use the name and benchmark fingerprint from your team’s reviewed result."
+            : "Enter a challenge from your own repository or pick a published project to see the command and run budget.",
           "Enter a challenge",
         );
       else
         pointTo(invalid[0], "Check your settings", invalid[2], "Go to field");
       return;
     }
+    if (guard) return scoreCheck(challenge, pin);
     const noValidator = selected(source)?.dataset.validator === "false";
     if (review && noValidator && byId("require").checked) {
       pointTo(
@@ -195,33 +275,42 @@
     copy.hidden = copy.disabled = false;
   }
 
-  copy.onclick = async () => {
-    if (copy.disabled) return;
-    const command = byId("command");
+  async function copyCommand(button, id, status, success) {
+    if (button.disabled) return;
+    const command = byId(id);
     const reviewed = command.textContent;
     const restored = refresh();
-    if (restored || reviewed !== command.textContent || copy.disabled) {
+    if (restored || reviewed !== command.textContent || button.disabled) {
       text(
-        "status",
-        "Settings changed. Review the updated preview before copying.",
+        button.hidden ? "status" : status,
+        "Settings changed. Review the updated command before copying.",
       );
       return;
     }
     const current = revision;
-    copy.disabled = true;
+    button.disabled = true;
     try {
       await navigator.clipboard.writeText(reviewed);
-      if (revision === current) text("status", "Preview copied");
+      if (revision === current) text(status, success);
     } catch {
       if (revision !== current) return;
       command.focus();
       const selection = window.getSelection();
       selection.selectAllChildren(command);
-      text("status", "Selected. Use your device’s Copy command.");
+      text(status, "Selected. Use your device’s Copy command.");
     } finally {
-      if (revision === current) copy.disabled = false;
+      if (revision === current) button.disabled = false;
     }
-  };
+  }
+  copy.onclick = () =>
+    copyCommand(
+      copy,
+      "command",
+      "status",
+      value("mode") === "guard" ? "Check copied" : "Preview copied",
+    );
+  copyGuard.onclick = () =>
+    copyCommand(copyGuard, "guardCommand", "guardStatus", "Measurement copied");
   const source = byId("source");
   const custom = { challenge: "", base: "HEAD", pin: "", confirmationPin: "" };
   function publicValues(data) {
@@ -281,6 +370,9 @@
       return;
     }
     byId("publicInfo").hidden = !pinned;
+    byId("mode").querySelector('option[value="guard"]').textContent = pinned
+      ? "After merge (your project only)"
+      : "Guard a score after merge";
     byId("ownInfo").hidden = pinned;
     byId("record").href = "/#chart/" + source.value + "/reproduce";
     const fields = pinned ? publicValues(data) : custom;
@@ -292,7 +384,9 @@
     byId("require").checked = true;
     for (const choice of byId("mode").options) {
       choice.disabled =
-        choice.value !== "develop" && pinned && data.confirmation !== "true";
+        pinned &&
+        (choice.value === "guard" ||
+          (choice.value !== "develop" && data.confirmation !== "true"));
     }
     preview();
   }
@@ -324,4 +418,6 @@
     if (event.persisted) refresh();
   });
   fromLink();
+  byId("directGuide").hidden = true;
+  byId("planner").hidden = false;
 })();
