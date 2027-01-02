@@ -26,7 +26,7 @@ The six AptLLM Runner charts offer a policy and a review file. Verify each again
 
 [Compression decision](https://aptllm.com/review/) · [Result JSON](https://aptllm.com/review/receipt.json) · [Proposed policy](https://aptllm.com/review/policy.json)
 
-The first proposal from the pinned public generator improved compression on the development seeds, then regressed on different seeds. Inspect the project and the change before using the result file. A CLI with `review --reproduce` can check the decision on the exact proposed bytes. Review the dry run before using `plan.argv` in an isolated checkout. A successful reproduction of this blocked decision has exit 1, `reproduction.state` of `matched` and `outcome` of `blocked`. The project declares no separate validator.
+The first proposal from the pinned public generator improved compression on the development seeds, then regressed on different seeds. Inspect the project and the change before using the result file. Use AptLLM CLI 0.15.0 and `review --reproduce` to check the decision with the exact proposed bytes. Review the dry run before using `plan.argv` in an isolated checkout. A successful reproduction of this blocked decision has exit 1, `reproduction.state` of `matched` and `outcome` of `blocked`. The project declares no separate validator.
 
 ## Reading the results
 
@@ -48,7 +48,9 @@ For [reviewed replays](https://aptllm.com/projects.json), index zero is the base
 - [Epichord resampling run data](https://aptllm.com/results/epichord-resample.json) — three local comparisons of merged revisions.
 - [CompressLLM snapshot diff run data](https://aptllm.com/results/compressllm-diff.json) — three local comparisons of merged revisions.
 
-Start with the [CLI 0.14.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.1) and `aptllm guide`. Run `aptllm check --all` before executing trusted code. For an edit, follow the preview and measurement steps above with the approved revision, benchmark fingerprint and budget. Report changed inputs and secondary regressions even when the overall score improves.
+Install the [CLI 0.15.0 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.15.0) with Node.js 24 or later. Check `aptllm --version`. Use `aptllm --challenge NAME guide --json` to inspect the scope, budget and preview commands. For numeric challenges, `aptllm --challenge NAME solvers` lists local methods without running them. Review the method and its limits before use.
+
+For a new benchmark, reserve separate inputs with `--holdout PATH` in `setup --dry-run`. Test that the evaluator uses them only for confirmation. Run `aptllm check --all` before executing trusted code. For an edit, follow the preview and measurement steps above with the approved revision, benchmark fingerprint and budget. Report changed inputs and secondary regressions even when the overall score improves.
 
 Before measurement, inspect `aptllm.json`. Use `validate` for required tests and `confirmation.guards` for held-out checks. Older tools can silently skip an unfamiliar field. Compare the rules to the CLI output and confirm the workflow revision supports them. For every run, check the exit status and each pair in the JSON. A failed check or missing result blocks a recommendation even if the summary looks favorable.
 

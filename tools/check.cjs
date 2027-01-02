@@ -9,7 +9,12 @@ for(const indicator of ["http://localhost/","[object Object]","ghp_"+"x".repeat(
   assert.throws(()=>publicFiles({"index.html":"ok","nested/result.json":indicator}),/nested\/result\.json/);
 }
 const projects = JSON.parse(read("projects.json"));
-assert(read("llms.txt").includes("[CLI 0.14.1 release](https://github.com/aptllm/aptllm-cli/releases/tag/v0.14.1)"));
+const reviewRelease = "0.15.0";
+const releaseUrl = "https://github.com/aptllm/aptllm-cli/releases/tag/v" + reviewRelease;
+assert(read("llms.txt").includes(`[CLI ${reviewRelease} release](${releaseUrl})`));
+assert(read("review/index.html").includes(`href="${releaseUrl}">AptLLM CLI ${reviewRelease}</a>`));
+for (const command of ["review --reproduce", "guide --json", "solvers", "--holdout"])
+  assert(read("llms.txt").includes(command), "Missing CLI guidance for " + command);
 assert.match(read("llms.txt"), /check --validate/);
 for (const args of ["guide","check","baseline","compare --base HEAD --repeat 3 --progress --dry-run","compare --base HEAD --confirm --dry-run"])
   assert(read("llms.txt").includes("aptllm --challenge NAME " + args + " --expect-benchmark SHA256"));
