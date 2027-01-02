@@ -177,7 +177,8 @@ input[aria-invalid] {
 }
 .result .eyebrow,
 .result strong,
-#status {
+#status,
+#guardStatus {
   color: #a2f3ca;
 }
 .result h2 {
@@ -195,7 +196,8 @@ hr {
   border-top: 1px solid #477366;
   margin: 24px 0;
 }
-#command {
+#command,
+#guardCommand {
   display: block;
   overflow-wrap: anywhere;
   padding: 16px;
@@ -208,8 +210,71 @@ hr {
   margin: 16px 0;
   user-select: all;
 }
-#command:empty {
+#command:empty,
+#guardCommand:empty,
+#limitError:empty {
   display: none;
+}
+#directGuide {
+  padding: 24px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#guardGuide {
+  display: inline;
+  margin: 0;
+}
+#ownBase .row:has(#baseField[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#validator {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+#validator input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+}
+#limitRules {
+  margin: 16px 0 0;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: #f1f6f7;
+}
+#limitRules div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 9px 0;
+}
+#limitRules div + div {
+  border-top: 1px solid var(--line);
+}
+#limitRules dd {
+  font: 600 13px/1.55 var(--mono);
+  margin: 0;
+  color: var(--teal);
+}
+#limitError {
+  color: #9a341a;
+  font-weight: 600;
+}
+#limitPrompt {
+  color: #a2f3ca;
+}
+#measurement .actions:has(button[hidden]) {
+  margin: 0;
+}
+#measurement h3,
+#commandHeading {
+  letter-spacing: -0.02em;
 }
 .actions {
   margin: 18px 0;
@@ -306,7 +371,8 @@ main .eyebrow {
 main .result {
   background: #102836;
 }
-main .result #command {
+main .result #command,
+main .result #guardCommand {
   font-family: var(--mono);
   background: #0a1a24;
   color: white;
@@ -425,7 +491,8 @@ main select {
   letter-spacing: -0.035em;
 }
 #repair,
-#copy {
+#copy,
+#copyGuard {
   min-height: 44px;
   font-family: inherit;
 }
