@@ -1,0 +1,91 @@
+{
+  "schema": "aptllm-review-v1",
+  "challenge": "rust-refinement",
+  "base": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+  "benchmark": "42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa",
+  "baseSha256": "8d8b2c3f578d70b75f6a214dd8c6ffa99c4a559d8ee6a57941bcc032958a8814",
+  "workingSha256": "9b92fce14e6d1cd7cebad5b684f87e953ca4fbc4e216fd0e831b5b8a1f9352e6",
+  "direction": "min",
+  "policy": {
+    "minimumGain": 0,
+    "requireValidation": false
+  },
+  "budget": {
+    "developmentPairs": 3,
+    "confirmationPairs": 1,
+    "maxMeasurements": 8,
+    "maxValidations": 0
+  },
+  "confirmationFingerprint": "c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e",
+  "developmentFingerprint": "a1d9643a0c0dd8e7722a412e0bce10f6af1142961e8d17877f550669f812fd18",
+  "resultFingerprint": "9a52fb174f9101b3282eccb0a27d59c33112c629a74adc29d9d4cc8e2a877c18",
+  "reproduce": {
+    "argv": [
+      "aptllm",
+      "--challenge",
+      "rust-refinement",
+      "--expect-benchmark",
+      "42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa",
+      "review",
+      "--base",
+      "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+      "--repeat",
+      "3",
+      "--min-gain",
+      "0",
+      "--expect-confirmation",
+      "c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e",
+      "--reproduce",
+      "0c833df44d8f28379a6e9885bcfe19da96856ad417f591a559f44c59e389a090.a1d9643a0c0dd8e7722a412e0bce10f6af1142961e8d17877f550669f812fd18.9a52fb174f9101b3282eccb0a27d59c33112c629a74adc29d9d4cc8e2a877c18",
+      "--dry-run"
+    ],
+    "command": "aptllm --challenge rust-refinement --expect-benchmark 42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e --reproduce 0c833df44d8f28379a6e9885bcfe19da96856ad417f591a559f44c59e389a090.a1d9643a0c0dd8e7722a412e0bce10f6af1142961e8d17877f550669f812fd18.9a52fb174f9101b3282eccb0a27d59c33112c629a74adc29d9d4cc8e2a877c18 --dry-run"
+  },
+  "outcome": "improved",
+  "validation": "undeclared",
+  "warningCount": 0,
+  "planFingerprint": "0c833df44d8f28379a6e9885bcfe19da96856ad417f591a559f44c59e389a090",
+  "development": {
+    "state": "passed",
+    "validation": "undeclared",
+    "planFingerprint": "4aebd4286fd4522bc9b157e30de91456c96c26ae570c5354a1300d46c9245daa",
+    "pairs": [
+      {
+        "base": 186.0625,
+        "working": 137.109375,
+        "gain": 48.953125,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 186.0625,
+        "working": 137.109375,
+        "gain": 48.953125,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 186.0625,
+        "working": 137.109375,
+        "gain": 48.953125,
+        "losses": [],
+        "guards": []
+      }
+    ]
+  },
+  "confirmation": {
+    "state": "passed",
+    "validation": "undeclared",
+    "planFingerprint": "e31420cf9080f0ea1230bd50c08844f620d3124b8fdc555d44eb266333213799",
+    "pairs": [
+      {
+        "base": 277.234375,
+        "working": 203.203125,
+        "gain": 74.03125,
+        "losses": [],
+        "guards": []
+      }
+    ]
+  },
+  "markdown": "### Local review · rust-refinement · improved\n\nLower scores win. Required gain per pair ≥ 0 with strict improvement. Validation undeclared.\n\n| Pair | Base | Edit | Gain | Decision |\n| --- | ---: | ---: | ---: | --- |\n| Development 1 | 186.0625 | 137.109375 | 48.953125 | Passed |\n| Development 2 | 186.0625 | 137.109375 | 48.953125 | Passed |\n| Development 3 | 186.0625 | 137.109375 | 48.953125 | Passed |\n| Confirmation 1 | 277.234375 | 203.203125 | 74.03125 | Passed |\n\nNo validator declared. Verify correctness with the project tests.\n\nBase commit `e240010a2e6d7b4f714890b9a50b813b24399e0f`\n\nBenchmark `42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa`\n\nBase solution `8d8b2c3f578d70b75f6a214dd8c6ffa99c4a559d8ee6a57941bcc032958a8814`\n\nEdited solution `9b92fce14e6d1cd7cebad5b684f87e953ca4fbc4e216fd0e831b5b8a1f9352e6`\n\nConfirmation rules `c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e`\n\nReview plan `0c833df44d8f28379a6e9885bcfe19da96856ad417f591a559f44c59e389a090`\n\nMeasurements `9a52fb174f9101b3282eccb0a27d59c33112c629a74adc29d9d4cc8e2a877c18`\n\n#### Reproduce locally\n\nCheck out the same edit and inspect the project code. Preview the exact review without running the evaluator.\n\n```sh\naptllm --challenge rust-refinement --expect-benchmark 42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e --reproduce 0c833df44d8f28379a6e9885bcfe19da96856ad417f591a559f44c59e389a090.a1d9643a0c0dd8e7722a412e0bce10f6af1142961e8d17877f550669f812fd18.9a52fb174f9101b3282eccb0a27d59c33112c629a74adc29d9d4cc8e2a877c18 --dry-run\n```\n\nCheck the plan and budget before running `plan.command` in a trusted environment without secrets. Check the exit status, `outcome` and `reproduction.state`.\n\nLocal measurements only. Check the diff, environment and test coverage before accepting a change."
+}

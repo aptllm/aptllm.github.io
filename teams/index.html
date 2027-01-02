@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; img-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+    <title>Plan a benchmark review · AptLLM for teams</title>
+    <meta name="description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository.">
+    <link rel="icon" href="/brand/favicon.svg">
+    <link rel="stylesheet" href="teams.css?v=9a26189f7c76">
+    <script defer="" src="teams.js?v=8feea4fb1c04"></script>
+  <link rel="stylesheet" href="/identity.css?v=2e3b90afbeed"><link rel="canonical" href="https://aptllm.com/teams/"><meta property="og:type" content="website"><meta property="og:url" content="https://aptllm.com/teams/"><meta property="og:site_name" content="AptLLM"><meta property="og:title" content="Plan a benchmark review · AptLLM for teams"><meta property="og:description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository."><meta property="og:image" content="https://aptllm.com/share/teams.png?v=2f49fce66775"><meta property="og:image:alt" content="A Runner review plan uses three development pairs and one conditional confirmation pair, at most eight measurements."><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Plan a benchmark review · AptLLM for teams"><meta name="twitter:description" content="Choose a test budget for a change, preview a paired benchmark and see what stays local before connecting a GitHub repository."><meta name="twitter:image" content="https://aptllm.com/share/teams.png?v=2f49fce66775"><meta name="twitter:image:alt" content="A Runner review plan uses three development pairs and one conditional confirmation pair, at most eight measurements."></head>
+  <body>
+    <header class="site"><a href="/"><img src="/brand/lockup.svg" width="142" alt="AptLLM"></a><nav aria-label="Main"><a href="/#dashboard">Overview</a><a href="/#explore">Explore</a><a href="/teams/" aria-current="page"><span class="leadIn">For </span>teams</a><a href="/agents/"><span class="leadIn">For </span>agents</a><a href="https://github.com/aptllm/feedback/issues/new/choose">Feedback</a></nav><div class="row"><small>Open beta · Free</small><a class="primary" href="https://app.aptllm.com/">Open workspace →</a></div></header>
+    <main>
+      <div class="intro">
+        <div>
+          <span class="eyebrow">For teams &nbsp; / &nbsp; Open beta</span>
+          <h1>Is this change worth merging?</h1>
+          <p>
+            Compare one edit with a known commit. Agree on what counts as a win
+            before you look at the final score.
+          </p>
+        </div>
+        <a href="/review/">See why a gain didn’t hold up →</a>
+      </div>
+      <noscript>Enable JavaScript to build a preview or use the
+        <a href="https://github.com/aptllm/aptllm-cli">CLI guide</a>
+        directly.</noscript>
+      <section class="planner" aria-labelledby="plan">
+        <div class="setup" id="settings">
+          <h2 id="plan">Plan a local review</h2>
+          <label>Project<select id="source"><option value="">My own project</option><option value="aptllm-runner-balance" data-challenge="balance" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="156c3ffba356c9e9eaed47d25e86c024a335207cb446ea98e10a61e0a84764e2" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="P95 imbalance ratio" data-direction="min" data-confirmation-pin="83e76a467caa82afee8d76d5754e087d90046ae7336c223dfbb1aa27e3717dc3">Runner / balance</option><option value="compressllm-diff" data-challenge="diff" data-revision="7fca38bcf00f1d59af9563cd1dbcc064cafe4394" data-pin="ee9c4bf852d704960936e6fada31db2e78221a9ef0dc753f84273601c9f34659" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Requested bytes" data-direction="min">compressllm / diff</option><option value="epichord-resample" data-challenge="resample" data-revision="a5dd0c19420ad3548a0db1371026b4cd1802d138" data-pin="fd97f1e3c3b182b3c52df7dcbf48bcb5f66383a23eed39b87f7230a3c5b0d28f" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Requested bytes" data-direction="min">epichord / resample</option><option value="aptllm-runner-cache" data-challenge="cache" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="e0ae80d03e4632a48db28da23fbc1e087963e3854c8902833b3286b304654020" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="Mean uncached bytes" data-direction="min" data-confirmation-pin="f601db066fc7df66ce44be8cd512eb77f0cf783bbae20cc93e0dcaed185f1e2b">Runner / cache</option><option value="epichord-speech" data-challenge="speech" data-revision="da755c454ec228182a2f7cc2a2917f859adcbd75" data-pin="a0bd8ee3d3fafe494afe120d2ab16d97bdafe25ea343867723306645539ec8c9" data-confirmation="false" data-validator="false" data-timeout="60000" data-unit="Mislabeled samples across four synthetic clips" data-direction="min">epichord / speech</option><option value="aptllm-runner-rust-adaptive" data-challenge="rust-adaptive" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean final error" data-direction="min" data-confirmation-pin="3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687">Runner / rust-adaptive</option><option value="aptllm-runner-rust-coverage" data-challenge="rust-coverage" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="a1fd2eb0aed489aa34e789933508deeb0a66b3f919404e2c486c56854256f05c" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean squared distance" data-direction="min" data-confirmation-pin="bc3e487fb9143c9c06a04aff338ed5146a49bd37b64c7b45c20549afbe86efe5">Runner / rust-coverage</option><option value="aptllm-runner-rust-refinement" data-challenge="rust-refinement" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="42adabc4243cfdeef47147a77bc16e69e8cb90062739a3e1d1a3d7da5c5a01aa" data-confirmation="true" data-validator="false" data-timeout="20000" data-unit="Mean squared distance" data-direction="min" data-confirmation-pin="c1c45015fcba6c1ad6abe8a439f2004f390e88d7b742e673d0cc5f93d6fee96e">Runner / rust-refinement</option><option value="aptllm-runner-search" data-challenge="search" data-revision="e240010a2e6d7b4f714890b9a50b813b24399e0f" data-pin="77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4" data-confirmation="true" data-validator="false" data-timeout="15000" data-unit="Mean compressed bytes" data-direction="min" data-confirmation-pin="b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf">Runner / search</option></select></label>
+          <div role="status" id="missingSource" hidden="">
+            That benchmark link is unavailable. Choose a different project or
+            <button type="button" id="restoreCustom">Use my own project</button>
+          </div>
+          <div id="parameters">
+          <p id="publicInfo" hidden=""><a id="record">View checkout steps</a>. Reproduce the baseline before editing. The commit and benchmark are pinned to this published result.</p>
+          <p id="metric" hidden=""></p>
+          <details id="locked" hidden="">
+            <summary>Pinned to <code></code> · Inspect fingerprints</summary>
+            <dl>
+              <dt>Base commit</dt><dd id="lockedBase"></dd>
+              <dt>Benchmark</dt><dd id="lockedBenchmark"></dd>
+              <dt>Confirmation</dt><dd id="lockedConfirmation"></dd>
+            </dl>
+          </details>
+          <p id="noConfirmation" hidden="">This revision defines development runs only. Test the selected edit on separate inputs before merging.</p>
+          <p id="ownInfo">
+            Use the name from <code>aptllm list</code> or <code>default</code> for a root challenge.
+            <a href="https://app.aptllm.com/configure#benchmark">Set up a benchmark</a>
+          </p>
+          <label>Review step
+            <select id="mode">
+              <option value="develop">Compare edits</option>
+              <option value="confirm">Confirm one edit</option>
+              <option value="review">Compare and confirm</option>
+            </select></label>
+          <div id="ownBase">
+          <div class="row">
+            <label>Challenge name<input id="challenge" required="" placeholder="Name from your project" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+            <label>Base commit<input id="base" required="" value="HEAD" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
+          </div>
+          <p>
+            Use HEAD for uncommitted edits or the full commit ID from before the
+            change.
+          </p>
+          </div>
+          <div class="row">
+            <label id="repeats">Development pairs<input id="repeat" type="number" value="3" min="1" max="20" required=""></label>
+            <label id="threshold" hidden="">Minimum gain per pair <span>(score units)</span><input id="minimum" inputmode="decimal" value="0" required=""></label>
+          </div>
+          <label id="validator" hidden=""><input type="checkbox" checked="" id="require"> Require a project
+            validator</label>
+          <div id="ownPins">
+          <label>Benchmark fingerprint <span>(optional)</span>
+            <input id="pin" placeholder="Full SHA-256 from your team" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <label id="confirmationField" hidden="">Confirmation fingerprint <span>(optional)</span>
+            <input id="confirmationPin" placeholder="From confirmation.fingerprint" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          </div>
+          </div>
+        </div>
+        <div class="result">
+          <span class="eyebrow">Run budget</span>
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="budgetCount" hidden=""><strong id="budget">—</strong> measurements at most</h2>
+            <h2 id="budgetPrompt">Choose a benchmark</h2>
+            <p id="breakdown"></p>
+            <p id="timing" hidden=""></p>
+          </div>
+          <hr>
+          <h3>Preview command</h3>
+          <p id="modeInfo"></p>
+          <code id="command" tabindex="0"></code>
+          <div class="actions">
+            <button type="button" id="repair" hidden=""></button>
+            <button type="button" disabled="" id="copy">Copy preview</button>
+            <span role="status" id="status"></span>
+          </div>
+          <p>
+            Inputs stay in this tab. The preview runs no project code. Inspect
+            the files, warnings and budget before running the returned plan in a
+            trusted checkout without secrets.
+          </p>
+        </div>
+      </section>
+      <section class="steps" aria-label="Team checklist">
+        <article>
+          <span class="eyebrow">01 &nbsp; / &nbsp; Maintainer</span>
+          <h2>Start with a failing test</h2>
+          <p>
+            Verify a baseline and a deliberately incorrect edit. Reject the bad
+            edit before scoring. Keep the final inputs separate and use the same
+            toolchain on both sides.
+          </p>
+          <a href="https://github.com/aptllm/aptllm-cli">Install the CLI ↗</a>
+        </article>
+        <article>
+          <span class="eyebrow">02 &nbsp; / &nbsp; Reviewer</span>
+          <h2>Repeat the decision</h2>
+          <p>
+            Check each pair, the tests, the diff and failed attempts. If a
+            review includes <code>reproduce.command</code>, inspect the code and
+            preview the exact checks in your own checkout. A match can still
+            repeat a failed result.
+          </p>
+          <p><a href="/review/reader.html" download="aptllm-review.html">Download the offline review reader</a> to compare two result files on your computer.</p>
+          <a href="/#explore">Browse real projects →</a>
+        </article>
+        <article>
+          <span class="eyebrow">03 &nbsp; / &nbsp; Owner</span>
+          <h2>Choose who gets access</h2>
+          <p>
+            Local work needs no account. Connecting a repository lets AptLLM
+            fetch challenge files. Review members, invites and agent tokens
+            separately when access changes on GitHub.
+          </p>
+          <a href="https://app.aptllm.com/participation#privacy">Review data use ↗</a>
+        </article>
+      </section>
+      <section id="teamAccess" aria-labelledby="accessTitle">
+        <div>
+          <span class="eyebrow">Data and access</span>
+          <h2 id="accessTitle">Before you connect a repository</h2>
+          <p>Start locally with a benchmark your team already trusts. Choose whether to use the hosted workspace separately.</p>
+          <a href="https://app.aptllm.com/participation#privacy">Read the data policy ↗</a>
+        </div>
+        <div>
+          <details>
+            <summary>What leaves my machine?</summary>
+            <p>This planner builds commands in the browser. It sends no settings to AptLLM. The local CLI can compare files without a workspace. Inspect project commands before you run them. Their dependencies, network requests and compute costs are under your control.</p>
+            <p>Connecting a repository lets AptLLM fetch challenge files and repository information. The service stores access grants, project snapshots, run settings, measurements, notes, selected pull request history and runner activity.</p>
+          </details>
+          <details>
+            <summary>Who can see or publish a result?</summary>
+            <p>Connecting a public repository keeps workspace experiments private. Authorized members, agents and service operators can access data for their roles. Public GitHub commits, pull requests and logs remain visible on GitHub.</p>
+            <p>Public CI results require an owner’s approval and a matching workflow step. Eligible default-branch pushes can appear after approval, including delayed reports and reruns. Check the repository, challenge and fingerprint before approving.</p>
+            <p>Use <strong>Withdraw results</strong> to hide the reports. Review any public project listing separately. Withdrawal cannot recall copies people saved.</p>
+          </details>
+          <details>
+            <summary>How do we remove access?</summary>
+            <p>A GitHub role change does not end AptLLM membership. In <a href="https://app.aptllm.com/team">Project access</a>, review members, pending invitations and agent tokens. Remove or revoke each one that should expire. Review GitHub App permissions separately.</p>
+            <p>Signing out ends the browser session. It leaves agent credentials active until revoked or expired.</p>
+          </details>
+          <details>
+            <summary>What if we leave or lose access?</summary>
+            <p>Owners can <a href="https://app.aptllm.com/#workspace-data">download a summary or request removal</a>. The service checks ownership first. Ask about retention for backups and audit records before connecting sensitive work.</p>
+            <p>For account or access incidents, <a href="https://github.com/aptllm/feedback/security/advisories/new">report privately on GitHub</a>. Omit credentials, private code and links. Use <a href="https://app.aptllm.com/#support">workspace help</a> for routine requests.</p>
+          </details>
+        </div>
+      </section>
+      <footer>
+        Open beta · Keep sensitive work local until your organization approves
+        the service. Public GitHub commits, pull requests and logs stay visible
+        on GitHub.
+      </footer>
+    </main>
+
+
+</body></html>

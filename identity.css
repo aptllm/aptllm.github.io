@@ -1,0 +1,163 @@
+/* Shared by public pages. No remote fonts or visitor identifiers. */
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --ink: #0a1526;
+  --sub: #475a6e;
+  --line: #d7e0e6;
+  --teal: #006958;
+  --navy: #111e30;
+  --mint: #00d9b0;
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+body {
+  font-family: Geist, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  color: var(--ink);
+  background: #f8fafb;
+}
+body code {
+  font-family: var(--mono);
+}
+header.site {
+  width: 100%;
+  gap: 20px;
+  padding: 18px 0;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+header.site > a > img {
+  display: block;
+  height: auto;
+  margin: 0;
+  width: 137px;
+}
+header.site a {
+  color: #263a4d;
+  font-size: 14px;
+  font-weight: 580;
+  text-decoration: none;
+  letter-spacing: -0.012em;
+}
+header.site nav {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 35px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+header.site nav a {
+  padding-block: 8px;
+}
+header.site nav a[aria-current="page"],
+header.site nav a:hover {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
+}
+header.site .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+}
+header.site small {
+  color: var(--sub);
+  font-size: 13px;
+}
+header.site a.primary,
+.startPaths .primary {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+header.site a.primary {
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+header.site a.primary:hover,
+.startPaths .primary:hover {
+  background: #095e51;
+}
+:focus-visible {
+  outline: 3px solid #2762c0;
+  outline-offset: 3px;
+}
+::selection {
+  background: #b1f6ea;
+  color: var(--ink);
+}
+@media (max-width: 985px) {
+  header.site {
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+  header.site nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 26px;
+  }
+}
+@media (max-width: 640px) {
+  header.site {
+    padding-top: 13px;
+  }
+  header.site nav {
+    gap: 5px 10px;
+    justify-content: space-between;
+  }
+  header.site > a > img {
+    width: 116px;
+  }
+  header.site a.primary {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
+  header.site nav a {
+    font-size: 13px;
+  }
+  header.site .row small {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  header.site nav .leadIn {
+    display: none;
+  }
+  header.site nav a {
+    text-transform: capitalize;
+  }
+}
+@media (max-width: 385px) {
+  header.site nav {
+    justify-content: space-between;
+    gap: 7px;
+  }
+  header.site nav a {
+    font-size: 12px;
+  }
+  header.site > a > img {
+    width: 103px;
+  }
+  header.site .row a {
+    padding: 11px 12px;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "results/compressllm-diff.json": "f89b687ac1bab95a20200762a3add78a507ec2d7ff72a770f448c7bd3c795501",
+  "results/epichord-resample.json": "ae2e6ac5664c2b51de128c338207799970baed9fe95a09a58bdd00dbfee54ca7",
+  "results/epichord-speech.json": "217344c3b67cd322d2b80f43c6b6e3ef3724614ce5f29d1f93f8b63c63037a6a",
+  "review/balance/policy.json": "25216c33b051b318526ae792e3a9696f8b60695172ce7dc372b4bdb3d2d57d9a",
+  "review/balance/receipt.json": "f49adf392cb8ce1cd69de4414090de8888ed0a2a05b77cb2f502de01c98dbb73",
+  "review/cache/policy.json": "1ec623141d97e58d23c9c9e21044f83963f220d4e0b1ac56c3ca7a80f4d56d83",
+  "review/cache/receipt.json": "f4270bf071109e06acb34cc06c9136381aa70a431e8c0a8693b5825d465719cd",
+  "review/follow-up.json": "e6d3bd856af87b98e7a1938c51f152af8e6f90df3a19f8ee4fe0b949518aa59a",
+  "review/policy.json": "00b040093bd53144ac8175c858b13ed4496304a17911c0d36e0b73c7c09d47b6",
+  "review/receipt.json": "7acd3b3d1b03a589e15b9ffd4efd8f8504e148daae5731cca7feb14954abd9f2",
+  "review/rust-adaptive/policy.json": "785c00c8890fbb11e4a8c3aa21f037118814aeff2d629ba33f4da4335bbaa331",
+  "review/rust-adaptive/receipt.json": "dbccca0a5720043e6955d6fac71a04c368af196f15a3276b06e08cba3ddf5202",
+  "review/rust-coverage/policy.json": "721e1e7ff80bb29f46c477fbc824f3d1463087d1b42aba058eace89c72e77839",
+  "review/rust-coverage/receipt.json": "9474197c1d89a2829650379723303f11384c3bda6f0c7a44015430e4ff5f7ff5",
+  "review/rust-refinement/policy.json": "9b92fce14e6d1cd7cebad5b684f87e953ca4fbc4e216fd0e831b5b8a1f9352e6",
+  "review/rust-refinement/receipt.json": "ac80ff6d95a2d57178c7e6d518ddd90f33f6e320d85ac750493a38f5015c77ec"
+}

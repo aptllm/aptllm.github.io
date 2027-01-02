@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+  <title>A compression gain that failed confirmation · AptLLM</title>
+  <meta name="description" content="Inspect a real search policy change, compare four pairs of measurements and replay the decision locally. No sign-in required.">
+  <link rel="icon" href="/brand/favicon.svg">
+  <link rel="stylesheet" href="review.css?v=2dcda21bea27">
+  <script defer="" src="review.js?v=1de629f8ecb3"></script>
+<link rel="stylesheet" href="/identity.css?v=2e3b90afbeed"><link rel="canonical" href="https://aptllm.com/review/"><meta property="og:type" content="website"><meta property="og:url" content="https://aptllm.com/review/"><meta property="og:site_name" content="AptLLM"><meta property="og:title" content="A compression gain that failed confirmation · AptLLM"><meta property="og:description" content="Inspect a real search policy change, compare four pairs of measurements and replay the decision locally. No sign-in required."><meta property="og:image" content="https://aptllm.com/share/review.png?v=5706b0efeade"><meta property="og:image:alt" content="The compression policy used 2.74% fewer bytes in development and 0.51% more on confirmation. The edit was blocked."><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="A compression gain that failed confirmation · AptLLM"><meta name="twitter:description" content="Inspect a real search policy change, compare four pairs of measurements and replay the decision locally. No sign-in required."><meta name="twitter:image" content="https://aptllm.com/share/review.png?v=5706b0efeade"><meta name="twitter:image:alt" content="The compression policy used 2.74% fewer bytes in development and 0.51% more on confirmation. The edit was blocked."></head>
+<body>
+  <a href="#decision" class="skip">Skip to decision</a>
+  <header class="site"><a href="/"><img src="/brand/lockup.svg" width="142" alt="AptLLM"></a><nav aria-label="Main"><a href="/#dashboard">Overview</a><a href="/#explore">Explore</a><a href="/teams/"><span class="leadIn">For </span>teams</a><a href="/agents/"><span class="leadIn">For </span>agents</a><a href="https://github.com/aptllm/feedback/issues/new/choose">Feedback</a></nav><div class="row"><small>Open beta · Free</small><a class="primary" href="https://app.aptllm.com/">Open workspace →</a></div></header>
+  <main>
+    <section id="decision" aria-labelledby="title">
+      <div class="lead">
+        <div class="kicker">Local review &nbsp; / &nbsp; <a href="/#chart/aptllm-runner-search">Runner · Search</a></div>
+        <h1 id="title">A <span id="gain">2.74%</span> gain that didn’t hold up.</h1>
+        <p>A new search policy reduced average file size in every development run. With different random seeds, the average grew. <strong>Keep the original policy.</strong></p>
+        <div class="actions">
+          <a class="action" href="#repeat">Repeat this review ↓</a>
+          <a href="receipt.json" download="receipt.json">Download result <small>JSON</small></a>
+        </div>
+      </div>
+      <figure aria-labelledby="scale">
+        <figcaption id="scale">Change in compressed size</figcaption>
+        <div class="plot">
+          <div class="mark">
+            <div><span>Development</span><b id="development">2.74% smaller</b></div>
+            <div aria-hidden="true" class="track"><svg viewBox="0 0 600 10" preserveAspectRatio="none"><rect x="25.8098" width="274.1902" height="10"></rect></svg></div>
+            <small id="firstPair">2,439 → 2,372.125 bytes</small>
+          </div>
+          <div class="mark final">
+            <div><span>Confirmation</span><b id="confirmation">0.51% larger</b></div>
+            <div aria-hidden="true" class="track"><svg viewBox="0 0 600 10" preserveAspectRatio="none"><rect x="300.0000" width="50.8721" height="10"></rect></svg></div>
+            <small id="lastPair">2,494 → 2,506.6875 bytes</small>
+          </div>
+          <div class="axis" aria-hidden="true"><span>−3%</span><span>0</span><span>+3%</span></div>
+        </div>
+        <p>Lower is better. Each change is relative to the original policy on the same inputs.</p>
+      </figure>
+    </section>
+    <section class="explain" aria-labelledby="edit">
+      <div>
+        <span class="kicker">01 &nbsp; / &nbsp; The change</span>
+        <h2 id="edit">One file, three settings</h2>
+        <p>Runner tries eight compression settings per search. Its first <a id="proposer" href="https://github.com/aptllm/aptllm-runner/blob/e240010a2e6d7b4f714890b9a50b813b24399e0f/challenges/search/propose.js">proposal</a> changed how often to restart, how far to move and how quickly to narrow the search.</p>
+        <div class="diff">
+          <a id="path" href="https://github.com/aptllm/aptllm-runner/blob/e240010a2e6d7b4f714890b9a50b813b24399e0f/challenges/search/policy.json">challenges/search/policy.json</a>
+          <div><span>Original</span><code id="original">[4, 25, 20]</code></div>
+          <div><span>Proposed</span><code id="proposal">[1,10,0]</code></div>
+        </div>
+        <p class="note">The <a id="evaluator" href="https://github.com/aptllm/aptllm-runner/blob/e240010a2e6d7b4f714890b9a50b813b24399e0f/challenges/search/evaluate.js">evaluator</a> checks that each file decompresses to the original bytes. This project declares no separate validator.</p>
+      </div>
+      <div>
+        <span class="kicker">02 &nbsp; / &nbsp; The evidence</span>
+        <h2>Four pairs of measurements</h2>
+        <table>
+          <caption>Mean compressed bytes across four source files and four seeds per phase.</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">Original</th><th scope="col">Proposed</th></tr></thead>
+          <tbody><tr><th scope="row">Dev 1</th><td>2,439</td><td>2,372.125</td></tr><tr><th scope="row">Dev 2</th><td>2,439</td><td>2,372.125</td></tr><tr><th scope="row">Dev 3</th><td>2,439</td><td>2,372.125</td></tr><tr><th scope="row">Confirm</th><td>2,494</td><td>2,506.6875</td></tr></tbody>
+        </table>
+        <p class="note">All three development pairs used the same seeds. Repeating them checked consistency. Confirmation used the same files and four other seeds to test whether the gain held up.</p>
+      </div>
+    </section>
+    <section id="repeat" aria-labelledby="repeatTitle">
+      <div class="setup">
+        <span class="kicker">03 &nbsp; / &nbsp; Local replay</span>
+        <h2 id="repeatTitle">Repeat the decision</h2>
+        <p>Use a clean directory with Git, Node.js 24+, Bun 1.4.4 and the <a href="https://github.com/aptllm/aptllm-cli/releases/tag/v0.15.0">AptLLM CLI 0.15.0</a>. Check that <code>aptllm review --help</code> lists <code class="flag">--reproduce</code>.</p>
+        <dl>
+          <div><dt>Budget</dt><dd>Up to 8 measurements</dd></div>
+          <div><dt>Limit</dt><dd>15 s per measurement</dd></div>
+          <div><dt>Account</dt><dd>None needed</dd></div>
+        </dl>
+        <details>
+          <summary>Environment and limits</summary>
+          <p>We recorded this result from the pinned public source and the first proposal in a fresh checkout. We repeated it on macOS and Linux on the same ARM64 machine using Node.js 24.22.1, Bun 1.4.4 and the same CLI build.</p>
+          <p>These measurements describe this workload. A local match cannot establish how the policy performs on other files or verify who ran it. Keep future confirmation inputs separate from tuning.</p>
+        </details>
+      </div>
+      <div class="steps">
+        <h3>1. Get the exact revision</h3>
+        <p>Inspect the <a id="source" href="https://github.com/aptllm/aptllm-runner/tree/e240010a2e6d7b4f714890b9a50b813b24399e0f">source</a> first. Work in a trusted environment without credentials.</p>
+        <div class="command">
+          <code id="checkout" tabindex="0">git clone --no-checkout https://github.com/aptllm/aptllm-runner.git aptllm-review &amp;&amp; cd aptllm-review &amp;&amp; git switch --detach e240010a2e6d7b4f714890b9a50b813b24399e0f</code>
+          <button data-copy="checkout" aria-label="Copy checkout" type="button" hidden="">Copy</button>
+        </div>
+        <p id="checkoutStatus" role="status"></p>
+        <h3>2. Apply the proposal in the new checkout</h3>
+        <p><a href="policy.json" download="policy.json">Download policy.json</a> and replace only <code>challenges/search/policy.json</code> in this copy. Keep the exact bytes, including the final line break. Review <code>git diff</code> before continuing.</p>
+        <details>
+          <summary>Check the proposed file’s SHA-256</summary>
+          <code id="sha">00b040093bd53144ac8175c858b13ed4496304a17911c0d36e0b73c7c09d47b6</code>
+        </details>
+        <h3>3. Check the plan</h3>
+        <p>This checks the edit and the rules without running project code. If a fingerprint differs, stop and check the file, revision and CLI version.</p>
+        <div class="command">
+          <code id="preview" tabindex="0">aptllm --challenge search --expect-benchmark 77a848bdeaecf48f90a3e22c9f9edf77498bfc5b0330fd53f980da5c0ffcc8b4 review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation b47ee3440befc00988a61113044493fdb8eecf5a4e54110a344502df9adf9bbf --reproduce f24f993e4dd3525df02ab2a9bb68b1c31bc6c946a8c00fd6b8323a048f21f061.f23bc94d5f86812b12c5a4b7b6e57281f97e182cf3bcfc7cdbe5e316b5021690.78d41f555378bde1aa5bde30ce92ca40caeb1fdef1b2c1607413785e3d9e18f0 --dry-run</code>
+          <button type="button" data-copy="preview" aria-label="Copy review preview" hidden="">Copy</button>
+        </div>
+        <div id="replay">
+          <p id="previewStatus" role="status"></p>
+          <h3>4. Check the outcome</h3>
+          <p>Review the budget and tests, then run the returned <code>plan.command</code> once. The expected result is <strong>exit 1</strong> with both fields below.</p>
+          <div class="result">
+            <div><code>reproduction.state</code><strong>matched</strong></div>
+            <div><code>outcome</code><strong>blocked</strong></div>
+          </div>
+          <p><a href="/review/reader.html" download="aptllm-review.html">Download the offline review reader</a> to compare the downloaded result with the JSON from your repeat. Open the reader on your computer. Both files stay local.</p>
+          <p>The measurements matched. The edit failed confirmation. Exit 1 alone can also mean a different result or an error. Check the JSON before drawing a conclusion.</p>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <a href="/teams/">Plan your own review →</a>
+      <a href="/agents/#aptllm-runner-search">Give the benchmark to an agent →</a>
+      <a href="/#explore">Explore other challenges →</a>
+    </footer>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,109 @@
+{
+  "schema": "aptllm-review-v1",
+  "challenge": "rust-adaptive",
+  "base": "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+  "benchmark": "ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53",
+  "baseSha256": "342a2ac88f47eebcc295f57e2a27a17a4ffc7343408c0cd1f1603f7a60841e77",
+  "workingSha256": "785c00c8890fbb11e4a8c3aa21f037118814aeff2d629ba33f4da4335bbaa331",
+  "direction": "min",
+  "policy": {
+    "minimumGain": 0,
+    "requireValidation": false
+  },
+  "budget": {
+    "developmentPairs": 3,
+    "confirmationPairs": 1,
+    "maxMeasurements": 8,
+    "maxValidations": 0
+  },
+  "confirmationFingerprint": "3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687",
+  "developmentFingerprint": "b31b5dddbd8d4b4051fe7dc83396c4a8d13a5e26040e949f11b474ab305c6a56",
+  "resultFingerprint": "bcda7359bd5a12df8026c923b528998558a9b3070711fe1e73c501dc22e6dfa4",
+  "reproduce": {
+    "argv": [
+      "aptllm",
+      "--challenge",
+      "rust-adaptive",
+      "--expect-benchmark",
+      "ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53",
+      "review",
+      "--base",
+      "e240010a2e6d7b4f714890b9a50b813b24399e0f",
+      "--repeat",
+      "3",
+      "--min-gain",
+      "0",
+      "--expect-confirmation",
+      "3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687",
+      "--reproduce",
+      "7e0ff3d57500a19e1efcc6bb1b7429c5bc9602800a4ef8599866cfe7cde9af1e.b31b5dddbd8d4b4051fe7dc83396c4a8d13a5e26040e949f11b474ab305c6a56.bcda7359bd5a12df8026c923b528998558a9b3070711fe1e73c501dc22e6dfa4",
+      "--dry-run"
+    ],
+    "command": "aptllm --challenge rust-adaptive --expect-benchmark ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53 review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation 3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687 --reproduce 7e0ff3d57500a19e1efcc6bb1b7429c5bc9602800a4ef8599866cfe7cde9af1e.b31b5dddbd8d4b4051fe7dc83396c4a8d13a5e26040e949f11b474ab305c6a56.bcda7359bd5a12df8026c923b528998558a9b3070711fe1e73c501dc22e6dfa4 --dry-run"
+  },
+  "outcome": "blocked",
+  "validation": "undeclared",
+  "warningCount": 0,
+  "planFingerprint": "7e0ff3d57500a19e1efcc6bb1b7429c5bc9602800a4ef8599866cfe7cde9af1e",
+  "development": {
+    "state": "passed",
+    "validation": "undeclared",
+    "planFingerprint": "3967daa221a39b6da0f77295b027555e1a28e77c02cb68748b1b1d5244c7b6e3",
+    "pairs": [
+      {
+        "base": 169.453125,
+        "working": 118.76953125,
+        "gain": 50.68359375,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 169.453125,
+        "working": 118.76953125,
+        "gain": 50.68359375,
+        "losses": [],
+        "guards": []
+      },
+      {
+        "base": 169.453125,
+        "working": 118.76953125,
+        "gain": 50.68359375,
+        "losses": [],
+        "guards": []
+      }
+    ]
+  },
+  "confirmation": {
+    "state": "blocked",
+    "validation": "undeclared",
+    "planFingerprint": "0816329c60d7fcf6af262c72cdb5698d74e2a6f2668fc7a83583d05fea9802e1",
+    "pairs": [
+      {
+        "base": 173.3828125,
+        "working": 143.80078125,
+        "gain": 29.58203125,
+        "reason": "guard",
+        "losses": [],
+        "guards": [
+          {
+            "metric": "smooth",
+            "direction": "min",
+            "tolerance": 0,
+            "base": 44.5390625,
+            "working": 67.765625,
+            "passed": false
+          },
+          {
+            "metric": "plateau",
+            "direction": "min",
+            "tolerance": 0,
+            "base": 302.2265625,
+            "working": 219.8359375,
+            "passed": true
+          }
+        ]
+      }
+    ]
+  },
+  "markdown": "### Local review · rust-adaptive · blocked\n\nLower scores win. Required gain per pair ≥ 0 with strict improvement. Validation undeclared.\n\n| Pair | Base | Edit | Gain | Decision |\n| --- | ---: | ---: | ---: | --- |\n| Development 1 | 169.453125 | 118.76953125 | 50.68359375 | Passed |\n| Development 2 | 169.453125 | 118.76953125 | 50.68359375 | Passed |\n| Development 3 | 169.453125 | 118.76953125 | 50.68359375 | Passed |\n| Confirmation 1 | 173.3828125 | 143.80078125 | 29.58203125 | Failed guard |\n\n- smooth · 44.5390625 → 67.765625 (min, tolerance 0) · failed\n\n- plateau · 302.2265625 → 219.8359375 (min, tolerance 0) · passed\n\nNo validator declared. Verify correctness with the project tests.\n\nBase commit `e240010a2e6d7b4f714890b9a50b813b24399e0f`\n\nBenchmark `ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53`\n\nBase solution `342a2ac88f47eebcc295f57e2a27a17a4ffc7343408c0cd1f1603f7a60841e77`\n\nEdited solution `785c00c8890fbb11e4a8c3aa21f037118814aeff2d629ba33f4da4335bbaa331`\n\nConfirmation rules `3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687`\n\nReview plan `7e0ff3d57500a19e1efcc6bb1b7429c5bc9602800a4ef8599866cfe7cde9af1e`\n\nMeasurements `bcda7359bd5a12df8026c923b528998558a9b3070711fe1e73c501dc22e6dfa4`\n\n#### Reproduce locally\n\nCheck out the same edit and inspect the project code. Preview the exact review without running the evaluator.\n\n```sh\naptllm --challenge rust-adaptive --expect-benchmark ae5e57468639fc5a6ba1433914e1d653d62568ebd32e97d202764df2ef1acd53 review --base e240010a2e6d7b4f714890b9a50b813b24399e0f --repeat 3 --min-gain 0 --expect-confirmation 3fad84a98033a38eb383f574dacc167765514dfa7da128347fe19ff7d0984687 --reproduce 7e0ff3d57500a19e1efcc6bb1b7429c5bc9602800a4ef8599866cfe7cde9af1e.b31b5dddbd8d4b4051fe7dc83396c4a8d13a5e26040e949f11b474ab305c6a56.bcda7359bd5a12df8026c923b528998558a9b3070711fe1e73c501dc22e6dfa4 --dry-run\n```\n\nCheck the plan and budget before running `plan.command` in a trusted environment without secrets. Check the exit status, `outcome` and `reproduction.state`.\n\nLocal measurements only. Check the diff, environment and test coverage before accepting a change."
+}
